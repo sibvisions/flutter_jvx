@@ -217,49 +217,85 @@ class FlTextFieldWidget<T extends FlTextFieldModel> extends FlStatelessDataWidge
     bool withSuffixArea = false
     }) {
 
-    var inputDecoration = createInputDecoration(context, withSuffixArea: withSuffixArea);
+    var inputDecorationDef = createInputDecoration(context, withSuffixArea: withSuffixArea);
 
-    return (
-      field: TextField(
+    InputDecoration inputDecoration;
+
+    if (noDecoration) {
+      inputDecoration = InputDecoration(
+        filled: false,
+        isDense: true,
+        enabled: model.isEnabled,
+        border: InputBorder.none,
+        errorBorder: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        disabledBorder: InputBorder.none,
+        focusedErrorBorder: InputBorder.none,
+        contentPadding: contentPadding.copyWith(left: 0, right: 0),
+      );
+    }
+    else{
+      inputDecoration = inputDecorationDef.decoration;
+    }
+
+    void editingComplete()  {
+      endEditing(textController.text, FlTextFieldModel.ENTER_KEY);
+    }
+
+    TextField textField;
+
+    if (model.isEnabled) {
+      //don't set contextMenuBuilder to null -> will hide the menu
+      textField = TextField(
         controller: textController,
-        decoration:
-          noDecoration ?
-            InputDecoration(
-              filled: false,
-              isDense: true,
-              enabled: model.isEnabled,
-              border: InputBorder.none,
-              errorBorder: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              disabledBorder: InputBorder.none,
-              focusedErrorBorder: InputBorder.none,
-              contentPadding: contentPadding.copyWith(left: 0, right: 0),
-            )
-          :
-          inputDecoration.decoration,
+        decoration: inputDecoration,
         textAlign: HorizontalAlignmentE.toTextAlign(model.horizontalAlignment),
         textAlignVertical: VerticalAlignmentE.toTextAlign(model.verticalAlignment),
         readOnly: model.isReadOnly,
         style: _createTextStyle(),
         onChanged: valueChanged,
-        onEditingComplete: () => endEditing(textController.text, FlTextFieldModel.ENTER_KEY),
+        onEditingComplete: editingComplete,
         expands: isExpanded,
         minLines: minLines,
         maxLines: maxLines,
-        keyboardType: model.isEnabled ? keyboardType : TextInputType.none,
-        focusNode: model.isEnabled ? focusNode : NoFocusNode(),
-        contextMenuBuilder: model.isEnabled ? null : (context, editableTextState) {
-          return SizedBox.shrink();
-        },
-        selectionControls: model.isEnabled ? null : EmptyTextSelectionControls(),
+        keyboardType: keyboardType,
+        focusNode: focusNode,
         inputFormatters: inputFormatters,
         obscureText: obscureText,
         obscuringCharacter: obscuringCharacter,
-      ),
-      suffixIcon: inputDecoration.suffixIcon,
-      prefixCount: inputDecoration.prefixCount,
-      suffixCount: inputDecoration.suffixCount
+      );
+    }
+    else {
+      textField = TextField(
+        controller: textController,
+        decoration: inputDecoration,
+        textAlign: HorizontalAlignmentE.toTextAlign(model.horizontalAlignment),
+        textAlignVertical: VerticalAlignmentE.toTextAlign(model.verticalAlignment),
+        readOnly: model.isReadOnly,
+        style: _createTextStyle(),
+        onChanged: valueChanged,
+        onEditingComplete: editingComplete,
+        expands: isExpanded,
+        minLines: minLines,
+        maxLines: maxLines,
+        keyboardType: TextInputType.none,
+        focusNode: NoFocusNode(),
+        contextMenuBuilder: (context, editableTextState) {
+          return SizedBox.shrink();
+        },
+        selectionControls: EmptyTextSelectionControls(),
+        inputFormatters: inputFormatters,
+        obscureText: obscureText,
+        obscuringCharacter: obscuringCharacter,
+      );
+    }
+
+    return (
+      field: textField,
+      suffixIcon: inputDecorationDef.suffixIcon,
+      prefixCount: inputDecorationDef.prefixCount,
+      suffixCount: inputDecorationDef.suffixCount
     );
   }
 
