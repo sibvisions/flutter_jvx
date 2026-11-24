@@ -361,9 +361,9 @@ abstract class OfflineUtil {
 
         // Clear caches (if online sync fails and we try to discard changes in next step
         // -> sync screen is still in memory on client-sied
-        IStorageService().clear(ClearReason.DEFAULT);
+        await IStorageService().clear(ClearReason.DEFAULT);
         IDataService().clearDataBooks();
-        ILayoutService().clear(ClearReason.DEFAULT);
+        await ILayoutService().clear(ClearReason.DEFAULT);
 
         if (startUpForUserInteraction) {
           failedStep = "Resetting offline state";
@@ -781,7 +781,7 @@ abstract class OfflineUtil {
         await servCmd.sendCommand(ExitCommand(reason: "Going offline"));
 
         // Clear caches
-        servStorage.clear(ClearReason.DEFAULT);
+        await servStorage.clear(ClearReason.DEFAULT);
         servData.clearDataBooks();
 
         await onlineApiRepository.stop();

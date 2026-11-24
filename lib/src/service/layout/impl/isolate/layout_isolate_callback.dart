@@ -62,7 +62,7 @@ void layoutCallback(Map<String, dynamic> message) {
     dynamic response;
 
     if (isolateMessage is ClearMessage) {
-      layoutStorage.clear(isolateMessage.reason);
+      await layoutStorage.clear(isolateMessage.reason);
     } else if (isolateMessage is MarkAsDirtyMessage) {
       response = await layoutStorage.markLayoutAsDirty(componentId: isolateMessage.id);
     } else if (isolateMessage is ReportLayoutMessage) {

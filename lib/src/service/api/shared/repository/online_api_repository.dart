@@ -525,7 +525,7 @@ class OnlineApiRepository extends IRepository {
   }
 
   Future<void> stopWebSocket() async {
-    jvxWebSocket?.dispose();
+    await jvxWebSocket?.dispose();
     jvxWebSocket = null;
   }
 
