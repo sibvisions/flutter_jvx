@@ -88,28 +88,21 @@ class FlPasswordWidget extends FlTextFieldWidget<FlPasswordFieldModel> {
     if (model.showPasswordStrength || showPasswordStrength) {
       //don't use a column because it will create overflow exceptions if size changes
       //with Flex and Flexible, we avoid this
-      w = Flex(direction: Axis.vertical,
+      w = Flex(
+        direction: Axis.vertical,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          w,
           Flexible(
-            flex: 1,
             fit: FlexFit.loose,
-            child: SizedBox(height: 8)
+            child: w,
           ),
-          Flexible(
-            flex: 0,
-            fit: FlexFit.tight,
-            child: Column(
-              children: [
-                PasswordStrengthIndicator(
-                  password: textController.text,
-                  hideLabel: hidePasswordStrengthLabel,
-                  coloring: !hidePasswordStrengthColor
-                )
-              ]
-            )
-          )
-        ]
+          const SizedBox(height: 8),
+          PasswordStrengthIndicator(
+            password: textController.text,
+            hideLabel: hidePasswordStrengthLabel,
+            coloring: !hidePasswordStrengthColor,
+          ),
+        ],
       );
     }
 
