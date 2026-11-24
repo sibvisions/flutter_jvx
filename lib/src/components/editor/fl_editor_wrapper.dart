@@ -213,7 +213,6 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
 
   ///Replaces the cell editor with another instance but keep the value(s)
   Future<void> _replaceCellEditor([bool reSubscribe = true]) async {
-
     bool oldFocus = false;
 
     if (cellEditor is IFocusableCellEditor) {
@@ -385,7 +384,12 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
   /// Sets the state of the widget and sends a set value command.
   Future<void> _onEndEditing(dynamic value, [String? action]) async {
     _onChangeTimer?.cancel();
+
     if (_isSameValue(value) || !model.isEnabled) {
+      if (cellEditor is IFocusableCellEditor) {
+        (cellEditor as IFocusableCellEditor).unfocus();
+      }
+
       setState(() {});
       return;
     }
@@ -407,22 +411,17 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
         commands.add(_sendValueToServer(value));
       }
       else {
-        var oldFocus = IUiService().getFocus();
-        commands.add(SetFocusCommand(componentId: model.id, focus: true, reason: "Value edit focus"));
-
         commands.add(_sendValueToServer(value));
 
-        if (cellEditor is FlDateCellEditor || cellEditor is FlLinkedCellEditor) {
-          SetFocusCommand(componentId: model.id, focus: false, reason: "Value edit unfocus");
-        }
-        if (oldFocus != null) {
-          commands.add(SetFocusCommand(componentId: oldFocus.id, focus: true, reason: "Value edit focus"));
-        } else {
-          commands.add(SetFocusCommand(componentId: model.id, focus: false, reason: "Value edit unfocus"));
-        }
+        //handle focus navigation
       }
 
-      return ICommandService().sendCommands(commands);
+      return ICommandService().sendCommands(commands).then((result) {
+        if (cellEditor is IFocusableCellEditor) {
+          //will hide keyboard
+          (cellEditor as IFocusableCellEditor).unfocus();
+        }
+      });
     });
 
     setState(() {});

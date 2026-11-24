@@ -304,7 +304,7 @@ class FlTextCellEditor extends IFocusableCellEditor<FlTextFieldModel, ICellEdito
   }
 
   @override
-  Future<void> handleFocusChanged(bool hasFocus) async {
+  void handleFocusChanged(bool hasFocus) {
     if (lastWidgetModel == null || !isInitialized) {
       return;
     }
@@ -313,12 +313,17 @@ class FlTextCellEditor extends IFocusableCellEditor<FlTextFieldModel, ICellEdito
 
     if (!widgetModel.isReadOnly) {
       if (!hasFocus) {
-        lastSentValue = await getValue();
-        onEndEditing(lastSentValue);
+        _onEndEditingByUnfocus();
       }
     }
 
     super.handleFocusChanged(hasFocus);
+  }
+
+  /// Calls onEndEditing async, triggered by unfocus
+  Future<void> _onEndEditingByUnfocus() async {
+    lastSentValue = await getValue();
+    onEndEditing(lastSentValue);
   }
 
   ///Sets value async because getValue is an async method and we can't access old value without
