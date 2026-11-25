@@ -39,6 +39,7 @@ import '../../util/image/image_loader.dart';
 import '../../util/jvx_logger.dart';
 import '../base_wrapper/base_comp_wrapper_state.dart';
 import '../base_wrapper/base_comp_wrapper_widget.dart';
+import '../base_wrapper/fl_stateless_data_widget.dart';
 import 'cell_editor/date/fl_date_cell_editor.dart';
 import 'cell_editor/fl_check_box_cell_editor.dart';
 import 'cell_editor/fl_dummy_cell_editor.dart';
@@ -278,14 +279,16 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
   }
 
   /// Sets the state after value change to rebuild the widget and reflect the value change.
-  void onChange(dynamic value) {
+  void _onChange(dynamic value, ValueChangeType changeType) {
     _onChangeTimer?.cancel();
 
     if (model.savingImmediate) {
       _onChangeTimer = Timer(const Duration(milliseconds: 300), () => _onValueChanged(value));
-
-      // TextField wont update immediately, so we need to force it to update.
     }
+    else if (changeType == ValueChangeType.ClearButton) {
+      _onChangeTimer = Timer(const Duration(milliseconds: 1000), () => _onValueChanged(value));
+    }
+
     setState(() {});
   }
 
@@ -298,7 +301,7 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
         return result;
       }
 
-      ICommandService().sendCommand(_sendValueToServer(value));
+      ICommandService().sendCommand(_createSetValuesCommand(value));
     });
 
     setState(() {});
@@ -402,18 +405,12 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
         return result;
       }
 
-      bool noFocusHandling = "navigation-none" == action;
-
       List<BaseCommand> commands = [];
+      commands.add(_createSetValuesCommand(value));
 
-      if (noFocusHandling) {
-        //only set the value
-        commands.add(_sendValueToServer(value));
-      }
-      else {
-        commands.add(_sendValueToServer(value));
-
-        //handle focus navigation
+      if ((model.tabNavigationMode != FlEditorModel.NAVIGATION_NONE && action == FlTextFieldModel.TAB_KEY)
+          || (model.enterNavigationMode != FlEditorModel.NAVIGATION_NONE && action == FlTextFieldModel.ENTER_KEY)) {
+        //currently no commands available on server-side
       }
 
       return ICommandService().sendCommands(commands).then((result) {
@@ -427,7 +424,7 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
     setState(() {});
   }
 
-  SetValuesCommand _sendValueToServer(dynamic value) {
+  SetValuesCommand _createSetValuesCommand(dynamic value) {
     if (value is HashMap<String, dynamic>) {
       if (FlutterUI.logUI.cl(Lvl.d)) {
         FlutterUI.logUI.d("Values of ${model.id} set to $value");
@@ -446,8 +443,8 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
       }
 
       return SetValuesCommand(
-        dataProvider: model.dataProvider,
         editorColumnName: model.columnName,
+        dataProvider: model.dataProvider,
         columnNames: [model.columnName],
         values: [value],
         reason: "Value of ${model.id} set to $value",
@@ -455,7 +452,7 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
     }
   }
 
-  void recalculateSize([bool recalculate = true]) {
+  void _recalculateSize([bool recalculate = true]) {
     if (recalculate) {
       sentLayoutData = false;
     }
@@ -483,10 +480,10 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
             ?.metaData
             ?.columnDefinitions
             .byName(model.columnName),
-        onChange: onChange,
+        onChange: _onChange,
         onEndEditing: _onEndEditing,
         onFocusChanged: _onFocusChange,
-        recalculateCallback: recalculateSize,
+        recalculateCallback: _recalculateSize,
         isInTable: false,
       );
     }

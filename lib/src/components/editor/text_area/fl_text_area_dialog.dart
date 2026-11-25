@@ -129,7 +129,7 @@ class FlTextAreaDialogState extends State<FlTextAreaDialog> {
                 focusNode: focusNode,
                 inputFormatters: widget.inputFormatters,
                 isMandatory: widget.isMandatory,
-                valueChanged: (value, [immediate]) {
+                valueChanged: (value, changeType) {
                   // Set state to update the Text area widget.
                   setState(() {});
                 },

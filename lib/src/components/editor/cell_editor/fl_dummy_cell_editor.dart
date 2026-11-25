@@ -19,6 +19,7 @@ import 'package:flutter/widgets.dart';
 import '../../../model/component/editor/cell_editor/cell_editor_model.dart';
 import '../../../model/component/fl_component_model.dart';
 import '../../base_wrapper/base_comp_wrapper_widget.dart';
+import '../../base_wrapper/fl_stateless_data_widget.dart';
 import '../../dummy/fl_dummy_widget.dart';
 import '../text_field/fl_text_field_widget.dart';
 import 'i_cell_editor.dart';
@@ -32,8 +33,8 @@ class FlDummyCellEditor extends ICellEditor<FlDummyModel, ICellEditorModel, dyna
           cellEditorJson: {},
           dataProvider: "",
           columnName: "",
-          onValueChange: _doNothing,
-          onEndEditing: _doNothing,
+          onValueChange: _noopValueChange,
+          onEndEditing: _noopEndEditing,
         );
 
   @override
@@ -72,5 +73,6 @@ class FlDummyCellEditor extends ICellEditor<FlDummyModel, ICellEditorModel, dyna
     return FlTextFieldWidget.TEXT_FIELD_HEIGHT;
   }
 
-  static void _doNothing(dynamic ignore, [String? action]) {}
+  static void _noopValueChange(dynamic ignore, ValueChangeType changeType) {}
+  static void _noopEndEditing(dynamic ignore, [String? action]) {}
 }

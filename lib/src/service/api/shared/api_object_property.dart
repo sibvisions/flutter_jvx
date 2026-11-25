@@ -269,6 +269,8 @@ abstract class ApiObjectProperty {
   static const String columnName = "columnName";
   static const String ignoreNull = "ignoreNull";
   static const String savingImmediate = "savingImmediate";
+  static const String tabNavigationMode = "tabNavigationMode";
+  static const String enterNavigationMode = "enterNavigationMode";
   static const String dataRow = "dataRow";
   static const String dataRowColumnName = "dataRowColumnName";
   static const String isAllFetched = "isAllFetched";

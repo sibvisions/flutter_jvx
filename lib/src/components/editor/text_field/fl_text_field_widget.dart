@@ -254,7 +254,7 @@ class FlTextFieldWidget<T extends FlTextFieldModel> extends FlStatelessDataWidge
         textAlignVertical: VerticalAlignmentE.toTextAlign(model.verticalAlignment),
         readOnly: model.isReadOnly,
         style: _createTextStyle(),
-        onChanged: valueChanged,
+        onChanged: (value) => valueChanged(value, ValueChangeType.UserInput),
         onEditingComplete: editingComplete,
         expands: isExpanded,
         minLines: minLines,
@@ -274,7 +274,7 @@ class FlTextFieldWidget<T extends FlTextFieldModel> extends FlStatelessDataWidge
         textAlignVertical: VerticalAlignmentE.toTextAlign(model.verticalAlignment),
         readOnly: model.isReadOnly,
         style: _createTextStyle(),
-        onChanged: valueChanged,
+        onChanged: (value) => valueChanged(value, ValueChangeType.UserInput),
         onEditingComplete: editingComplete,
         expands: isExpanded,
         minLines: minLines,
@@ -343,7 +343,7 @@ class FlTextFieldWidget<T extends FlTextFieldModel> extends FlStatelessDataWidge
       onTap: () {
         if (!model.isReadOnly) {
           if (focusNode.hasFocus) {
-            valueChanged("", true);
+            valueChanged("", ValueChangeType.ClearButton);
             textController.clear();
           } else {
             endEditing("", FlTextFieldModel.FOCUS_LOST);

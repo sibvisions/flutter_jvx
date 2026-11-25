@@ -35,7 +35,7 @@ class FlIconWidget<T extends FlIconModel> extends FlStatelessWidget<T> {
   // Class members
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-  final Function(dynamic, [String?])? onEndEditing;
+  final Function(dynamic value, [String? action])? onEndEditing;
 
   final VoidCallback? onPress;
 
@@ -264,7 +264,7 @@ class FlIconWidget<T extends FlIconModel> extends FlStatelessWidget<T> {
     );
 
     if (editedBytes != null) {
-      onEndEditing!(editedBytes, "navigation-none");
+      onEndEditing!(editedBytes, FlTextFieldModel.NO_KEY);
     }
 
     return editedBytes;

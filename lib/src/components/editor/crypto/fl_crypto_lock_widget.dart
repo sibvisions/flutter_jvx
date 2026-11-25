@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../flutter_ui.dart';
 import '../../../model/component/fl_component_model.dart';
 import '../../../util/icon_util.dart';
+import '../../base_wrapper/fl_stateless_data_widget.dart';
 import '../../base_wrapper/fl_stateless_widget.dart';
 import '../../panel/fl_panel_widget.dart';
 import '../cell_editor/fl_image_cell_editor.dart';
@@ -114,6 +115,6 @@ class FlCryptoLockWidget extends FlStatelessWidget<FlComponentModel> {
     }
   }
 
-  static void _doNotChange(String value, [bool? hasFocus]) {}
+  static void _doNotChange(String value, ValueChangeType changeType) {}
   static void _doNotEdit(String value, [String? action]) {}
 }

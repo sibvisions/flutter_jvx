@@ -245,7 +245,7 @@ class _FlLinkedCellPickerState extends State<FlLinkedCellPicker> {
                 model: FlTextFieldModel()..placeholder = FlutterUI.translate("Search"),
                 textController: _controller,
                 keyboardType: TextInputType.text,
-                valueChanged: (value, [immediate]) => _startTimerValueChanged(value),
+                valueChanged: (value, changeType) => _startTimerValueChanged(value),
                 endEditing: _onSearchValueChanged,
                 focusNode: focusNode,
               ),

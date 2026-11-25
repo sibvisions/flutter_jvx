@@ -124,8 +124,8 @@ class FlLinkedCellEditor extends IFocusableCellEditor<FlLinkedEditorModel, FlLin
     return FlLinkedEditorWidget(
       link: _layerLink,
       model: widgetModel,
+      valueChanged: (value, changeType) => onValueChange(value, changeType),
       endEditing: (value, [action]) => receiveNull(),
-      valueChanged: (value, [immediate]) => onValueChange(value),
       textController: textController,
       focusNode: focusNode,
       hideClearIcon: model.hideClearIcon,
@@ -290,7 +290,7 @@ class FlLinkedCellEditor extends IFocusableCellEditor<FlLinkedEditorModel, FlLin
             if (value == FlLinkedCellPicker.NULL_OBJECT) {
               receiveNull();
             } else {
-              onEndEditing(value);
+              onEndEditing(value, FlTextFieldModel.ENTER_KEY);
             }
           }
         });
@@ -723,7 +723,7 @@ class FlLinkedCellEditor extends IFocusableCellEditor<FlLinkedEditorModel, FlLin
         if (value == FlLinkedCellPicker.NULL_OBJECT) {
           receiveNull();
         } else {
-          onEndEditing(value);
+          onEndEditing(value, FlTextFieldModel.ENTER_KEY);
         }
       }
 
@@ -800,7 +800,7 @@ class FlLinkedCellEditor extends IFocusableCellEditor<FlLinkedEditorModel, FlLin
       reason: "Tapped",
     )).then((success) {
         if (success) {
-          onEndEditing(dataMap);
+          onEndEditing(dataMap, FlTextFieldModel.ENTER_KEY);
         }
       },
     );

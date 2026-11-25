@@ -304,7 +304,7 @@ class _FlTableCellState extends State<FlTableCell> {
       columnDefinition: widget.columnDefinition,
       cellEditorJson: widget.columnDefinition.cellEditorJson,
       onChange: widget.onValueChanged != null && widget.model.isEnabled && (widget.model.editable || widget.columnDefinition.forcedStateless)
-          ? (value) => widget.onValueChanged!.call(value, widget.rowIndex, widget.columnDefinition.name)
+          ? (value, changeType) => widget.onValueChanged!.call(value, widget.rowIndex, widget.columnDefinition.name)
           : null,
       onEndEditing: widget.onEndEditing != null && widget.model.isEnabled && (widget.model.editable || widget.columnDefinition.forcedStateless)
           ? (value, [action]) => widget.onEndEditing!.call(value, widget.rowIndex, widget.columnDefinition.name)

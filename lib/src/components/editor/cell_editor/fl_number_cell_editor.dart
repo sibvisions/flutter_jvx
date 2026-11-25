@@ -87,8 +87,8 @@ class FlNumberCellEditor extends IFocusableCellEditor<FlTextFieldModel, FlNumber
 
     return FlTextFieldWidget(
       model: widgetModel,
-      valueChanged: (value, [immediate]) => onValueChange(value),
-      endEditing: (value, [action]) => onEndEditing(value),
+      valueChanged: (value, changeType) => onValueChange(value, changeType),
+      endEditing: (value, [action]) => onEndEditing(value, action),
       focusNode: focusNode,
       textController: textController,
       inputFormatters: [numberFormatter],

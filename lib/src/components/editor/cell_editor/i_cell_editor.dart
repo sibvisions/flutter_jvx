@@ -24,6 +24,7 @@ import '../../../model/response/record_format.dart';
 import '../../../service/api/shared/api_object_property.dart';
 import '../../../service/api/shared/fl_component_classname.dart';
 import '../../base_wrapper/base_comp_wrapper_widget.dart';
+import '../../base_wrapper/fl_stateless_data_widget.dart';
 import 'date/fl_date_cell_editor.dart';
 import 'fl_check_box_cell_editor.dart';
 import 'fl_choice_cell_editor.dart';
@@ -52,7 +53,7 @@ abstract class ICellEditor<WidgetModelType extends FlComponentModel, CellEditorM
   /// The cell editor model
   CellEditorModelType model;
 
-  Function(ReturnValueType?) onValueChange;
+  Function(ReturnValueType?, ValueChangeType) onValueChange;
 
   Function(ReturnValueType?, [String?]) onEndEditing;
 
@@ -97,7 +98,9 @@ abstract class ICellEditor<WidgetModelType extends FlComponentModel, CellEditorM
     model.applyFromJson(cellEditorJson);
   }
 
-  static void _noop(dynamic object, [String? action]) {}
+  static void _noopValueChange(dynamic object, ValueChangeType changeType) {}
+
+  static void _noopEndEditing(dynamic object, [String? action]) {}
 
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // Method definitions
@@ -155,7 +158,7 @@ abstract class ICellEditor<WidgetModelType extends FlComponentModel, CellEditorM
     bool? shrinkSize,
     RecalculateCallback? recalculateCallback,
     CellEditorFocusChecker? focusChecker,
-    Function(dynamic)? onChange,
+    Function(dynamic, ValueChangeType)? onChange,
     Function(dynamic, [String?])? onEndEditing,
     Function(bool)? onFocusChanged
   }) {
@@ -169,8 +172,8 @@ abstract class ICellEditor<WidgetModelType extends FlComponentModel, CellEditorM
           columnName: columnName,
           columnDefinition: columnDefinition,
           isInTable: isInTable,
-          onValueChange: onChange ?? _noop,
-          onEndEditing: onEndEditing ?? _noop,
+          onValueChange: onChange ?? _noopValueChange,
+          onEndEditing: onEndEditing ?? _noopEndEditing,
           onFocusChanged: onFocusChanged,
         );
       case FlCellEditorClassname.CHECK_BOX_CELL_EDITOR:
@@ -181,8 +184,8 @@ abstract class ICellEditor<WidgetModelType extends FlComponentModel, CellEditorM
           columnDefinition: columnDefinition,
           isInTable: isInTable,
           shrinkSize: shrinkSize,
-          onValueChange: onChange ?? _noop,
-          onEndEditing: onEndEditing ?? _noop,
+          onValueChange: onChange ?? _noopValueChange,
+          onEndEditing: onEndEditing ?? _noopEndEditing,
           onFocusChanged: onFocusChanged,
         );
       case FlCellEditorClassname.NUMBER_CELL_EDITOR:
@@ -192,8 +195,8 @@ abstract class ICellEditor<WidgetModelType extends FlComponentModel, CellEditorM
           columnName: columnName,
           columnDefinition: columnDefinition,
           isInTable: isInTable,
-          onValueChange: onChange ?? _noop,
-          onEndEditing: onEndEditing ?? _noop,
+          onValueChange: onChange ?? _noopValueChange,
+          onEndEditing: onEndEditing ?? _noopEndEditing,
           onFocusChanged: onFocusChanged,
         );
       case FlCellEditorClassname.IMAGE_VIEWER:
@@ -204,8 +207,8 @@ abstract class ICellEditor<WidgetModelType extends FlComponentModel, CellEditorM
           columnDefinition: columnDefinition,
           isInTable: isInTable,
           recalculateSizeCallback: recalculateCallback,
-          onValueChange: onChange ?? _noop,
-          onEndEditing: onEndEditing ?? _noop,
+          onValueChange: onChange ?? _noopValueChange,
+          onEndEditing: onEndEditing ?? _noopEndEditing,
         );
       case FlCellEditorClassname.CHOICE_CELL_EDITOR:
         return FlChoiceCellEditor(
@@ -216,8 +219,8 @@ abstract class ICellEditor<WidgetModelType extends FlComponentModel, CellEditorM
           shrinkSize: shrinkSize,
           columnDefinition: columnDefinition,
           recalculateSizeCallback: recalculateCallback,
-          onValueChange: onChange ?? _noop,
-          onEndEditing: onEndEditing ?? _noop,
+          onValueChange: onChange ?? _noopValueChange,
+          onEndEditing: onEndEditing ?? _noopEndEditing,
         );
       case FlCellEditorClassname.DATE_CELL_EDITOR:
         return FlDateCellEditor(
@@ -227,8 +230,8 @@ abstract class ICellEditor<WidgetModelType extends FlComponentModel, CellEditorM
           columnDefinition: columnDefinition,
           isInTable: isInTable,
           focusChecker: focusChecker,
-          onValueChange: onChange ?? _noop,
-          onEndEditing: onEndEditing ?? _noop,
+          onValueChange: onChange ?? _noopValueChange,
+          onEndEditing: onEndEditing ?? _noopEndEditing,
           onFocusChanged: onFocusChanged,
         );
       case FlCellEditorClassname.LINKED_CELL_EDITOR:
@@ -240,8 +243,8 @@ abstract class ICellEditor<WidgetModelType extends FlComponentModel, CellEditorM
           columnDefinition: columnDefinition,
           isInTable: isInTable,
           focusChecker: focusChecker,
-          onValueChange: onChange ?? _noop,
-          onEndEditing: onEndEditing ?? _noop,
+          onValueChange: onChange ?? _noopValueChange,
+          onEndEditing: onEndEditing ?? _noopEndEditing,
           onFocusChanged: onFocusChanged,
         );
 

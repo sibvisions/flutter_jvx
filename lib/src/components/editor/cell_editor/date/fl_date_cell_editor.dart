@@ -107,8 +107,8 @@ class FlDateCellEditor extends IFocusableCellEditor<FlDateEditorModel, FlDateCel
       model: widgetModel,
       textController: textController,
       focusNode: focusNode,
-      valueChanged: (value, [immediate]) => onValueChange(value),
-      endEditing: (value, [action]) => onEndEditing(value),
+      valueChanged: (value, changeType) => onValueChange(value, changeType),
+      endEditing: (value, [action]) => onEndEditing(value, action),
       hideClearIcon: model.hideClearIcon,
     );
   }
@@ -197,7 +197,7 @@ class FlDateCellEditor extends IFocusableCellEditor<FlDateEditorModel, FlDateCel
       if (value == null) {
         _value = originalValue;
       } else if (value == FlDatePickerDialog.NULL_DATE) {
-        onEndEditing(null);
+        onEndEditing(null, FlTextFieldModel.ENTER_KEY);
       } else {
         _setDatePart(value);
 
@@ -210,10 +210,10 @@ class FlDateCellEditor extends IFocusableCellEditor<FlDateEditorModel, FlDateCel
           if (value == null) {
             _value = originalValue;
           } else if (value == FlTimePickerDialog.NULL_TIME) {
-            onEndEditing(null);
+            onEndEditing(null, FlTextFieldModel.ENTER_KEY);
           } else {
             _setTimePart(value);
-            onEndEditing(_value);
+            onEndEditing(_value, FlTextFieldModel.ENTER_KEY);
           }
         });
       }
@@ -234,10 +234,10 @@ class FlDateCellEditor extends IFocusableCellEditor<FlDateEditorModel, FlDateCel
       isDismissible: true).then((value) {
         if (value != null) {
           if (value == FlDatePickerDialog.NULL_DATE) {
-            onEndEditing(null);
+            onEndEditing(null, FlTextFieldModel.ENTER_KEY);
           } else {
             _setDatePart(value);
-            onEndEditing(_value);
+            onEndEditing(_value, FlTextFieldModel.ENTER_KEY);
           }
         }
       }).whenComplete(() {
@@ -256,10 +256,10 @@ class FlDateCellEditor extends IFocusableCellEditor<FlDateEditorModel, FlDateCel
       isDismissible: true).then((value) {
       if (value != null) {
         if (value == FlTimePickerDialog.NULL_TIME) {
-          onEndEditing(null);
+          onEndEditing(null, FlTextFieldModel.ENTER_KEY);
         } else {
           _setTimePart(value);
-          onEndEditing(_value);
+          onEndEditing(_value, FlTextFieldModel.ENTER_KEY);
         }
       }
     }).whenComplete(() {

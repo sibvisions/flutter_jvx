@@ -28,6 +28,7 @@ import '../../../service/storage/i_storage_service.dart';
 import '../../../util/parse_util.dart';
 import '../../base_wrapper/base_comp_wrapper_state.dart';
 import '../../base_wrapper/base_comp_wrapper_widget.dart';
+import '../../base_wrapper/fl_stateless_data_widget.dart';
 import 'fl_text_field_widget.dart';
 
 class FlTextFieldWrapper extends BaseCompWrapperWidget<FlTextFieldModel> {
@@ -144,10 +145,10 @@ class FlTextFieldWrapperState<T extends FlTextFieldModel> extends BaseCompWrappe
     return textFieldWidget;
   }
 
-  void valueChanged(String value, [bool? immediate]) {
+  void valueChanged(String value, ValueChangeType changeType) {
     valueChangedTimer?.cancel();
 
-    if (immediate == true) {
+    if (changeType == ValueChangeType.ClearButton) {
       endEditing(value);
     }
     else {

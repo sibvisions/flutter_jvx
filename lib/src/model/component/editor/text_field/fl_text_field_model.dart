@@ -24,6 +24,11 @@ class FlTextFieldModel extends FlLabelModel {
   /// The style if the text editor should copy option
   static const String STYLE_COPY = "f_copy";
 
+  /// the no key completion
+  static const String NO_KEY = "NO_KEY";
+
+  /// the tab key completion
+  static const String TAB_KEY = "TAB_KEY";
 
   /// the enter key completion
   static const String ENTER_KEY = "ENTER_KEY";

@@ -130,7 +130,7 @@ class FlTextCellEditor extends IFocusableCellEditor<FlTextFieldModel, ICellEdito
       case (TEXT_PLAIN_MULTILINE):
         return FlTextAreaWidget(
           model: widgetModel as FlTextAreaModel,
-          valueChanged: (value, [immediate]) => onValueChange(value),
+          valueChanged: (value, changeType) => onValueChange(value, changeType),
           endEditing: (value, [action]) => onEndEditing(value, action),
           focusNode: focusNode,
           textController: textController,
@@ -143,7 +143,7 @@ class FlTextCellEditor extends IFocusableCellEditor<FlTextFieldModel, ICellEdito
       case (TEXT_HTML):
         return FlHtmlTextFieldWidget(
           model: widgetModel,
-          valueChanged: (value, [immediate]) => onValueChange(value),
+          valueChanged: (value, changeType) => onValueChange(value, changeType),
           endEditing: (value, [action]) => onEndEditing(value, action),
           htmlController: htmlController,
           onFocusChanged: focusChanged,
@@ -167,7 +167,7 @@ class FlTextCellEditor extends IFocusableCellEditor<FlTextFieldModel, ICellEdito
       case (TEXT_PLAIN_PASSWORD):
         return FlPasswordWidget(
           model: widgetModel as FlPasswordFieldModel,
-          valueChanged: (value, [immediate]) => onValueChange(value),
+          valueChanged: (value, changeType) => onValueChange(value, changeType),
           endEditing: (value, [action]) => onEndEditing(value, action),
           focusNode: focusNode,
           textController: textController,
@@ -183,7 +183,7 @@ class FlTextCellEditor extends IFocusableCellEditor<FlTextFieldModel, ICellEdito
       default:
         return FlTextFieldWidget(
           model: widgetModel,
-          valueChanged: (value, [immediate]) => onValueChange(value),
+          valueChanged: (value, changeType) => onValueChange(value, changeType),
           endEditing: (value, [action]) => onEndEditing(value, action),
           focusNode: focusNode,
           textController: textController,
@@ -323,7 +323,7 @@ class FlTextCellEditor extends IFocusableCellEditor<FlTextFieldModel, ICellEdito
   /// Calls onEndEditing async, triggered by unfocus
   Future<void> _onEndEditingByUnfocus() async {
     lastSentValue = await getValue();
-    onEndEditing(lastSentValue);
+    onEndEditing(lastSentValue, FlTextFieldModel.FOCUS_LOST);
   }
 
   ///Sets value async because getValue is an async method and we can't access old value without

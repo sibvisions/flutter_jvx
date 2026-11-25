@@ -21,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../flutter_ui.dart';
 import '../../../model/component/fl_component_model.dart';
 import '../../../model/layout/alignments.dart';
+import '../../base_wrapper/fl_stateless_data_widget.dart';
 import '../text_field/fl_text_field_widget.dart';
 import 'text_area.dart';
 import 'fl_text_area_dialog.dart';
@@ -190,7 +191,7 @@ class FlTextAreaWidget<T extends FlTextAreaModel> extends FlTextFieldWidget<T> {
         if (hadFocus) {
           focusNode.requestFocus();
           textController.text = value;
-          valueChanged(value);
+          valueChanged(value, ValueChangeType.UserInput);
         } else {
           endEditing(value);
           focusNode.requestFocus();

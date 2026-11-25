@@ -208,16 +208,16 @@ class FlCheckBoxCellEditor extends IFocusableCellEditor<FlCheckBoxModel, FlCheck
 
   void _onPress() {
     if (model.styles.contains(FlCheckBoxModel.STYLE_UI_HYPERLINK)) {
-      onEndEditing(_value);
+      onEndEditing(_value, FlTextFieldModel.NO_KEY);
     } else {
       if (_value == model.selectedValue) {
         if (model.styles.contains(FlCheckBoxModel.STYLE_UI_BUTTON)) {
-          onEndEditing(model.selectedValue);
+          onEndEditing(model.selectedValue, FlTextFieldModel.NO_KEY);
         } else {
-          onEndEditing(model.deselectedValue);
+          onEndEditing(model.deselectedValue, FlTextFieldModel.NO_KEY);
         }
       } else {
-        onEndEditing(model.selectedValue);
+        onEndEditing(model.selectedValue, FlTextFieldModel.NO_KEY);
       }
     }
   }

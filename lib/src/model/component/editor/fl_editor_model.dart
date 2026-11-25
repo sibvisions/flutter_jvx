@@ -21,6 +21,15 @@ class FlEditorModel extends FlComponentModel {
   // Class members
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+  /// No navigation
+  static const int NAVIGATION_NONE = 0;
+  /// Jump from cell to cell without changing row
+  static const int NAVIGATION_CELL_AND_FOCUS = 1;
+  /// Jump from cell to cell with changing row
+  static const int NAVIGATION_CELL_AND_ROW_AND_FOCUS = 2;
+  /// Jump from row to row
+  static const int NAVIGATION_ROW_AND_FOCUS = 3;
+
   /// If the last change to this model changed the editor.
   bool changedCellEditor = false;
 
@@ -35,6 +44,12 @@ class FlEditorModel extends FlComponentModel {
 
   /// If the editor should save immediately.
   bool savingImmediate = false;
+
+  /// The tab navigation mode
+  int tabNavigationMode = NAVIGATION_NONE;
+
+  /// The enter navigation mode
+  int enterNavigationMode = NAVIGATION_NONE;
 
   /// If this editor should have a clear icon.
   bool get hideClearIcon => styles.contains(FlComponentModel.STYLE_NO_CLEAR_ICON);
@@ -78,6 +93,20 @@ class FlEditorModel extends FlComponentModel {
       key: ApiObjectProperty.savingImmediate,
       defaultValue: defaultModel.savingImmediate,
       currentValue: savingImmediate,
+    );
+
+    tabNavigationMode = getPropertyValue(
+      json: newJson,
+      key: ApiObjectProperty.tabNavigationMode,
+      defaultValue: defaultModel.tabNavigationMode,
+      currentValue: tabNavigationMode,
+    );
+
+    enterNavigationMode = getPropertyValue(
+      json: newJson,
+      key: ApiObjectProperty.enterNavigationMode,
+      defaultValue: defaultModel.enterNavigationMode,
+      currentValue: enterNavigationMode,
     );
 
     changedCellEditor = newJson.keys.contains(ApiObjectProperty.cellEditor);

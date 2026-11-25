@@ -17,6 +17,11 @@
 import '../../model/component/fl_component_model.dart';
 import 'fl_stateless_widget.dart';
 
+enum ValueChangeType {
+  ClearButton,
+  UserInput
+}
+
 /// The base class for all Flutter JVx components which change and/or set a value.
 abstract class FlStatelessDataWidget<T extends FlComponentModel, C> extends FlStatelessWidget<T> {
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -24,10 +29,12 @@ abstract class FlStatelessDataWidget<T extends FlComponentModel, C> extends FlSt
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
   /// The callback notifying that the editor value has changed.
-  final Function(C, [bool?]) valueChanged;
+  final Function(C value, ValueChangeType changeType) valueChanged;
 
   /// The callback notifying that the editor value has changed and the editing was completed.
-  final Function(C, [String?]) endEditing;
+  ///
+  /// The [action] is the navigation action (see [FlTextFieldModel]).
+  final Function(C value, [String? action]) endEditing;
 
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // Initialization
