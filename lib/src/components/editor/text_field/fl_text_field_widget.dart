@@ -346,7 +346,7 @@ class FlTextFieldWidget<T extends FlTextFieldModel> extends FlStatelessDataWidge
             valueChanged("", ValueChangeType.ClearButton);
             textController.clear();
           } else {
-            endEditing("", FlTextFieldModel.FOCUS_LOST);
+            endEditing("", FlTextFieldModel.CLEAR_KEY);
           }
         }
       },

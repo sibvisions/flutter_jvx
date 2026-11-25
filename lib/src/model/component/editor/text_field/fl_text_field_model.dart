@@ -27,6 +27,9 @@ class FlTextFieldModel extends FlLabelModel {
   /// the no key completion
   static const String NO_KEY = "NO_KEY";
 
+  /// the clear key completion
+  static const String CLEAR_KEY = "CLEAR_KEY";
+
   /// the tab key completion
   static const String TAB_KEY = "TAB_KEY";
 

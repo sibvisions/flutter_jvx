@@ -125,7 +125,7 @@ class FlLinkedCellEditor extends IFocusableCellEditor<FlLinkedEditorModel, FlLin
       link: _layerLink,
       model: widgetModel,
       valueChanged: (value, changeType) => onValueChange(value, changeType),
-      endEditing: (value, [action]) => receiveNull(),
+      endEditing: (value, [action]) => receiveNull(action),
       textController: textController,
       focusNode: focusNode,
       hideClearIcon: model.hideClearIcon,
@@ -773,7 +773,7 @@ class FlLinkedCellEditor extends IFocusableCellEditor<FlLinkedEditorModel, FlLin
     }
   }
 
-  void receiveNull() {
+  void receiveNull([String? action]) {
     List<String> columnsToSend = [columnName];
     if (model.linkReference.columnNames.isNotEmpty) {
       columnsToSend = List.from(model.linkReference.columnNames);
@@ -800,7 +800,7 @@ class FlLinkedCellEditor extends IFocusableCellEditor<FlLinkedEditorModel, FlLin
       reason: "Tapped",
     )).then((success) {
         if (success) {
-          onEndEditing(dataMap, FlTextFieldModel.ENTER_KEY);
+          onEndEditing(dataMap, action ?? FlTextFieldModel.ENTER_KEY);
         }
       },
     );

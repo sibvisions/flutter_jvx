@@ -80,6 +80,9 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
   /// Last value
   dynamic _currentValue;
 
+  /// The value before clear
+  dynamic _valueBeforeClear;
+
   /// Last values
   List<dynamic>? _currentValues;
 
@@ -162,6 +165,22 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
     }
 
     editorWidget ??= cellEditor.createWidget(model.json, wrapper: wrapper, context: context);
+
+    if (_valueBeforeClear != null) {
+      editorWidget = GestureDetector(
+        onHorizontalDragEnd: (details) {
+          final velocity = details.primaryVelocity;
+
+          if (velocity != null && velocity < -200) {
+            dynamic value = _valueBeforeClear;
+            _valueBeforeClear = null;
+
+            _onValueChanged(value);
+          }
+        },
+        child: editorWidget,
+      );
+    }
 
     return wrapWidget(
       context,
@@ -282,6 +301,10 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
   void _onChange(dynamic value, ValueChangeType changeType) {
     _onChangeTimer?.cancel();
 
+    if (changeType == ValueChangeType.ClearButton) {
+      _valueBeforeClear = _currentValue != null && _currentValues != "" ? _currentValue : _currentValues;
+    }
+
     if (model.savingImmediate) {
       _onChangeTimer = Timer(const Duration(milliseconds: 300), () => _onValueChanged(value));
     }
@@ -388,6 +411,10 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
   Future<void> _onEndEditing(dynamic value, [String? action]) async {
     _onChangeTimer?.cancel();
 
+    if (action == FlTextFieldModel.CLEAR_KEY) {
+      _valueBeforeClear = _currentValue != null && _currentValues != "" ? _currentValue : _currentValues;
+    }
+
     if (_isSameValue(value) || !model.isEnabled) {
       if (cellEditor is IFocusableCellEditor) {
         (cellEditor as IFocusableCellEditor).unfocus();
@@ -414,9 +441,11 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
       }
 
       return ICommandService().sendCommands(commands).then((result) {
-        if (cellEditor is IFocusableCellEditor) {
-          //will hide keyboard
-          (cellEditor as IFocusableCellEditor).unfocus();
+        if (action != FlTextFieldModel.CLEAR_KEY) {
+          if (cellEditor is IFocusableCellEditor) {
+            //will hide keyboard
+            (cellEditor as IFocusableCellEditor).unfocus();
+          }
         }
       });
     });
