@@ -734,7 +734,23 @@ class OnlineApiRepository extends IRepository {
 
           //MARK: parse and check JSON from response
 
-          jsonResponse = _parseAndCheckJson(utf8.decode(GZipCodec().decode(response.data)));
+          List<int> bytes = response.data;
+
+          if ((bytes.length >= 9 &&
+               (bytes[0] != 0x1F ||
+                bytes[1] != 0x8B ||
+                bytes[2] != 0x08 ||
+                bytes[3] != 0x00 ||
+                bytes[4] != 0x00 ||
+                bytes[5] != 0x00 ||
+                bytes[6] != 0x00 ||
+                bytes[7] != 0x00 ||
+                bytes[8] != 0x00))
+             || bytes.length < 9) {
+            bytes = [...[0x1F, 0x8B, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00], ...bytes];
+          }
+
+          jsonResponse = _parseAndCheckJson(utf8.decode(GZipCodec().decode(bytes)));
         }
         else {
           throw FormatException("Invalid server response\nType: $contentTypes\nStatus: ${response.statusCode}");
@@ -781,7 +797,22 @@ class OnlineApiRepository extends IRepository {
     String json = jsonEncode(request);
 
     if (compress) {
-      return GZipCodec().encode(utf8.encode(json));
+      List<int> bytes = GZipCodec().encode(utf8.encode(json));
+
+      if (bytes.length >= 10 &&
+          bytes[0] == 0x1F &&
+          bytes[1] == 0x8B &&
+          bytes[2] == 0x08 &&
+          bytes[3] == 0x00 &&
+          bytes[4] == 0x00 &&
+          bytes[5] == 0x00 &&
+          bytes[6] == 0x00 &&
+          bytes[7] == 0x00 &&
+          bytes[8] == 0x00) {
+        return bytes.sublist(9);
+      }
+
+      return bytes;
     }
     else {
       return json;
