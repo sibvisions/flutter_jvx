@@ -513,10 +513,17 @@ abstract class FlComponentModel {
     double? fontSize,
     FontStyle? fontStyle,
     FontWeight? fontWeight,
-    String? fontFamily
+    String? fontFamily,
+    bool? blur
   }) {
     return TextStyle(
-      color: foreground ?? (isEnabled ? foreground : JVxColors.toggleColor(JVxColors.COMPONENT_DISABLED)),
+      color: blur == true ? null : foreground ?? (isEnabled ? foreground : JVxColors.toggleColor(JVxColors.COMPONENT_DISABLED)),
+      foreground: blur == true ?
+        (Paint()
+          ..color = Colors.black
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5.0))
+        :
+        null,
       fontSize: fontSize ?? font?.fontSize.toDouble(),
       fontStyle: fontStyle ?? (font?.isItalic == true ? FontStyle.italic : FontStyle.normal),
       fontWeight: fontWeight ?? (font?.isBold == true ? FontWeight.bold : FontWeight.normal),

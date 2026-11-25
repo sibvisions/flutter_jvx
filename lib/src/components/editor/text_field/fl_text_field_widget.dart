@@ -615,6 +615,6 @@ class FlTextFieldWidget<T extends FlTextFieldModel> extends FlStatelessDataWidge
       color = _extractColor(FlComponentModel.STYLE_TEXT_COLOR_DISABLED);
     }
 
-    return model.createTextStyle(foreground: color);
+    return model.createTextStyle(foreground: color, blur: model.showBlur && !obscureText && !focusNode.hasFocus);
   }
 }

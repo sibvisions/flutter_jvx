@@ -24,6 +24,10 @@ class FlTextFieldModel extends FlLabelModel {
   /// The style if the text editor should copy option
   static const String STYLE_COPY = "f_copy";
 
+  /// The style if the text editor should blur value
+  static const String STYLE_BLUR = "f_blur";
+
+
   /// the no key completion
   static const String NO_KEY = "NO_KEY";
 
@@ -64,6 +68,9 @@ class FlTextFieldModel extends FlLabelModel {
 
   /// If this editor should show copy
   bool get showCopy => styles.contains(STYLE_COPY);
+
+  /// If password editor should password strength
+  bool get showBlur => styles.contains(STYLE_BLUR);
 
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // Initialization

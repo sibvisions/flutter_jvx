@@ -70,10 +70,6 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
   // Class members
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-  /// If anything has a focus, the set value event must be added as a listener.
-  /// As to send it last.
-  FocusNode? currentObjectFocused;
-
   /// The currently used cell editor.
   ICellEditor cellEditor = FlDummyCellEditor();
 
@@ -515,6 +511,14 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
         recalculateCallback: _recalculateSize,
         isInTable: false,
       );
+
+      if (cellEditor is IFocusableCellEditor) {
+        (cellEditor as IFocusableCellEditor).focusNode.addListener(() {
+          //enables cell editor to handle focus changes
+          setState(() {});
+        });
+      }
+
     }
     else {
       cellEditor = FlDummyCellEditor();

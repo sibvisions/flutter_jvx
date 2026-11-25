@@ -65,6 +65,7 @@ class FlCryptoLockWidget extends FlStatelessWidget<FlComponentModel> {
 
     editModel.styles.add("${FlComponentModel.STYLE_BORDER_COLOR_DISABLED}#607D8BCC");
     editModel.styles.add("${FlComponentModel.STYLE_TEXT_COLOR_DISABLED}#607D8B99");
+    editModel.styles.remove(FlTextFieldModel.STYLE_BLUR);
 
     if (cellEditor is FlImageCellEditor) {
       FlPanelModel model = FlPanelModel();
