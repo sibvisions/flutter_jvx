@@ -88,6 +88,9 @@ class FlListWidget extends FlStatefulWidget<FlTableModel> {
   /// The style for column separation character
   static const String STYLE_COLUMN_SEPARATOR = "f_list_columnseparator_";
 
+  /// The style for group column name
+  static const String STYLE_GROUPBY = "f_list_groupby_";
+
   /// With this style the list will have a standard border
   static const String STYLE_STANDARD_BORDER = FlPanelModel.STYLE_STANDARD_BORDER;
 
@@ -186,6 +189,18 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
   /// The cache for slide controllers
   final List<SlidableController> _slideController = [];
 
+  /// the group widgets
+  final Map<String, List<int>> _groups = {};
+
+  /// map the real row index to the group
+  final Map<int, String> _groupByRowIndex = {};
+
+  /// map the real row index to the list index
+  final Map<int, int> _listIndexByRowIndex = {};
+
+  /// the data "mapping"
+  final List<dynamic> _data = [];
+
   /// The cache for all dynamic widget creation futures (per template)
   final Map<String, Future<dynamic>> uiTemplateFutures = {};
 
@@ -219,6 +234,9 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
   /// The current future for the ui template (style definition)
   Future<dynamic>? uiTemplateFuture;
 
+  /// The name of the column, used for grouping
+  String? groupColumnName;
+
   /// The currently selected row index
   int selectedRowIndex = -1;
 
@@ -237,6 +255,7 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
 
     mapColumnsPerRow = null;
     columnSeparator = null;
+    groupColumnName = null;
 
     uiTemplateFuture = null;
 
@@ -280,6 +299,8 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
           }
         } else if (!withArrow && styleDef == FlListWidget.STYLE_WITH_ARROW) {
           withArrow = true;
+        } else if (styleDef.startsWith(FlListWidget.STYLE_GROUPBY) ) {
+          groupColumnName = styleDef.substring(FlListWidget.STYLE_GROUPBY.length);
         } else if (styleDef == FlListWidget.STYLE_VALIGN_TOP) {
           vAlign = MainAxisAlignment.start;
         } else if (styleDef == FlListWidget.STYLE_VALIGN_BOTTOM) {
@@ -306,6 +327,64 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
     //no border if cards are used -> makes no sense
     if (asCard || asCardFlat) {
       withBorder = false;
+    }
+  }
+
+  /// Initializes data
+  void _initData() {
+    _groups.clear();
+    _data.clear();
+    _groupByRowIndex.clear();
+    _listIndexByRowIndex.clear();
+
+    bool initDone = false;
+
+    if (groupColumnName != null) {
+      int? idx = widget.metaData?.columnDefinitions.index[groupColumnName];
+
+      if (idx != null) {
+        ICellEditor? ced = widget.cellEditors[groupColumnName];
+
+        for (int i = 0, cnt = widget.chunkData.data.length; i < cnt; i++) {
+          dynamic groupValue = widget.chunkData.data[i]![idx] ?? "";
+
+          if (ced != null) {
+            groupValue = ced.formatValue(groupValue);
+          }
+          else {
+            groupValue = groupValue.toString();
+          }
+
+          List<int>? listGroup = _groups[groupValue];
+
+          if (listGroup == null) {
+            listGroup = [];
+            _groups[groupValue] = listGroup;
+          }
+
+          _groupByRowIndex[i] = groupValue;
+
+          listGroup.add(i);
+        }
+
+        _groups.forEach((name, list) {
+          _data.add(name);
+
+          for (int i = 0; i < list.length; i++) {
+            _data.add(list[i]);
+
+            _listIndexByRowIndex[list[i]] = _data.length - 1;
+          }
+        });
+
+        initDone = true;
+      }
+    }
+
+    if (!initDone) {
+      for (int i = 0, cnt = widget.chunkData.data.length; i < cnt; i++) {
+        _data.add(i);
+      }
     }
   }
 
@@ -354,6 +433,7 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
     */
 
     _initStyle();
+    _initData();
   }
 
   @override
@@ -367,6 +447,7 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
     }
 
     _initStyle();
+    _initData();
   }
 
   @override
@@ -484,9 +565,10 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
 
     double cardSpacing = style.listCardSpacing() ?? 4;
 
-    Color colCardBackground = style.listCardBackground() ?? Colors.white;
+    Color colCardBackground = style.listCardBackground() ?? Theme.of(context).colorScheme.surface;
     Color colCardBackgroundOdd = style.listCardBackgroundOdd() ?? colCardBackground;
     Color colCardBackgroundEven = style.listCardBackgroundEven() ?? colCardBackground;
+    Color colGroupBackground = Theme.of(context).colorScheme.surface;
     Color colArrow = style.listArrowColor() ?? Colors.grey.shade300;
     double? sizeArrow = style.listArrowSize();
 
@@ -516,7 +598,14 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
                       slivers: [
                         SliverList.separated(
                           separatorBuilder: (context, index) {
-                            if (widget.chunkData.getRecordStatusRaw(index)?.contains("DISMISSED") == true) {
+                            dynamic record = _data[index];
+
+                            //real record
+                            if (record is! String && widget.chunkData.getRecordStatusRaw(record)?.contains("DISMISSED") == true) {
+                              return Container();
+                            }
+
+                            if (record is String && record.isEmpty) {
                               return Container();
                             }
 
@@ -526,7 +615,7 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
                               return Divider(height: 1.0, color: JVxColors.isLightTheme(context) ? Colors.grey.shade300 : Colors.white70);
                             }
                           },
-                          itemCount: widget.chunkData.data.length,
+                          itemCount: _data.length,
                           itemBuilder: (context, index) {
                             if (_sliverContext != context) {
                               _sliverContext = context;
@@ -535,6 +624,10 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
                                 _scrollTo(widget.selectedRowIndex);
                               });
                             }
+
+                            dynamic record = _data[index];
+
+                            bool isGroup = record is String;
 
                             SlidableController? slideCtrl;
 
@@ -548,195 +641,270 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
                               }
                             }
 
-                            if (widget.chunkData.getRecordStatusRaw(index)?.contains("DISMISSED") == true) {
-                              return Container();
-                            }
+                            if (isGroup) {
+                              Widget listEntry;
 
-                            bool selected = index == widget.selectedRowIndex && widget.model.showSelection;
+                              if (record.isEmpty) {
+                                listEntry = Offstage();
+                              }
+                              else {
+                                listEntry = Padding(padding: const EdgeInsets.all(8), child: Text(record, style: Theme
+                                    .of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.w500)));
 
-                            Color colBack = index % 2 == 0 ? colCardBackgroundEven : colCardBackgroundOdd;
-
-                            Widget listEntry = FlListEntry(
-                              model: widget.model,
-                              runtime: uiTemplate != null ? _runtime : null,
-                              index: index,
-                              columnDefinitions: widget.chunkData.columnDefinitions,
-                              cellEditors: widget.cellEditors,
-                              isSelected: selected,
-                              values: widget.chunkData.data[index]!,
-                              recordFormat: widget.chunkData.recordFormats?[widget.model.name],
-                              columnsPerRow: mapColumnsPerRow,
-                              columnSeparator: columnSeparator,
-                              mainAxisAlignment: verticalAlign,
-                              entryBuilder: widget.entryBuilder,
-                              background: noImageBackground ? Colors.transparent : null,
-                              imageSize: sizeImage,
-                              onEndEditing: widget.onEndEditing
-                            );
-
-                            if (entryPadding != null) {
-                              listEntry = Padding(padding: entryPadding, child: listEntry);
-                            }
-
-                            if (withArrow) {
-                              listEntry = Flex(
-                                direction: Axis.horizontal,
-                                children: [
-                                  Flexible(
-                                    flex: 1,
-                                    fit: FlexFit.tight,
-                                    child: listEntry),
-                                  Flexible(
-                                    flex: 0,
-                                    fit: FlexFit.loose,
-                                    child: Padding(
-                                      padding: EdgeInsets.only(right: selected ? 2 : 5),
-                                      child: Icon(
-                                        Icons.arrow_forward_ios,
-                                        size: sizeArrow,
-                                        color: colArrow
+                                if (asCard) {
+                                  listEntry = Card(
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(cardBorderRadius),
+                                      ),
+                                      color: colGroupBackground,
+                                      margin: const EdgeInsets.all(2),
+                                      child: ClipPath(
+                                          clipper: ShapeBorderClipper(
+                                              shape: RoundedRectangleBorder(
+                                                  borderRadius: BorderRadius.circular(cardBorderRadius)
+                                              )
+                                          ), child: listEntry
                                       )
-                                    )
-                                  )
-                                ],
-                              );
-                            } else {
-                              //we need the padding to avoid jumps on selection
-                              listEntry = Padding(padding: EdgeInsets.only(right: selected ? 2 : 5), child: listEntry);
-                            }
-
-                            if (selected) {
-                              ApplicationSettingsResponse applicationSettings = AppStyle.of(context).applicationSettings;
-
-                              Color? colSelection;
-
-                              if (JVxColors.isLightTheme(context)) {
-                                colSelection = applicationSettings.colors?.activeSelectionBackground;
-                              } else {
-                                colSelection = applicationSettings.darkColors?.activeSelectionBackground;
+                                  );
+                                } else if (asCardFlat) {
+                                  listEntry = Card(
+                                      elevation: 0,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(cardBorderRadius),
+                                      ),
+                                      color: colGroupBackground,
+                                      margin: const EdgeInsets.all(2),
+                                      child: ClipPath(
+                                          clipper: ShapeBorderClipper(
+                                              shape: RoundedRectangleBorder(
+                                                  borderRadius: BorderRadius.circular(cardBorderRadius)
+                                              )
+                                          ),
+                                          child: listEntry
+                                      )
+                                  );
+                                }
                               }
 
-                              colSelection ??= Theme.of(context).colorScheme.primary;
-
-                              colSelection = colSelection.withAlpha(Color.getAlphaFromOpacity(0.7));
-
-                              listEntry = Container(
-                                decoration: BoxDecoration(
-                                  border: Border(right: BorderSide(color: colSelection, width: 3)),
-                                ),
-                                child: listEntry
+                              Widget listTile = ListTile(
+                                minTileHeight: record.isNotEmpty ? 10 : 0,
+                                contentPadding: const EdgeInsets.all(0),
+                                horizontalTitleGap: 0,
+                                minVerticalPadding: 0,
+                                title: listEntry
                               );
+
+                              return listTile;
                             }
+                            else {
+                              if (widget.chunkData.getRecordStatusRaw(record)?.contains("DISMISSED") == true) {
+                                return Container();
+                              }
 
-                            if (widget.slideActionFactory != null) {
-                              List<SlidableAction> slideActions = widget.slideActionFactory?.call(context, index) ?? [];
+                              int rowIndex = record;
 
-                              listEntry = Theme(
-                                data: Theme.of(context).copyWith(outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(iconColor: slideActions.isNotEmpty ? slideActions.first.foregroundColor : Colors.white, textStyle: const TextStyle(fontWeight: FontWeight.normal), iconSize: 16))),
-                                child: Slidable(
-                                  key: UniqueKey(),
-                                  controller: slideCtrl,
-                                  closeOnScroll: true,
+                              bool selected = rowIndex == widget.selectedRowIndex && widget.model.showSelection;
+
+                              //we're in group mode -> use index of list instead of real index to color odd/even
+                              if (_groups.isNotEmpty) {
+                                //first, get the group name for real row index
+                                String? groupName = _groupByRowIndex[rowIndex];
+                                //get the index of the real row from the group list
+                                rowIndex = _groups[groupName]?.indexOf(rowIndex) ?? rowIndex;
+                              }
+
+                              Color colBack = rowIndex % 2 == 0 ? colCardBackgroundEven : colCardBackgroundOdd;
+
+                              Widget listEntry = FlListEntry(
+                                  model: widget.model,
+                                  runtime: uiTemplate != null ? _runtime : null,
+                                  index: record,
+                                  columnDefinitions: widget.chunkData.columnDefinitions,
+                                  cellEditors: widget.cellEditors,
+                                  isSelected: selected,
+                                  values: widget.chunkData.data[record]!,
+                                  recordFormat: widget.chunkData.recordFormats?[widget.model.name],
+                                  columnsPerRow: mapColumnsPerRow,
+                                  columnSeparator: columnSeparator,
+                                  mainAxisAlignment: verticalAlign,
+                                  entryBuilder: widget.entryBuilder,
+                                  background: noImageBackground ? Colors.transparent : null,
+                                  imageSize: sizeImage,
+                                  onEndEditing: widget.onEndEditing
+                              );
+
+                              if (entryPadding != null) {
+                                listEntry = Padding(padding: entryPadding, child: listEntry);
+                              }
+
+                              if (withArrow) {
+                                listEntry = Flex(
                                   direction: Axis.horizontal,
-                                  enabled: widget.slideActionFactory != null && slideActions.isNotEmpty == true && widget.model.isEnabled,
-                                  groupTag: widget.slideActionFactory,
-                                  endActionPane: ActionPane(
-                                    extentRatio: 0.50,
-                                    dismissible: DismissiblePane(
-                                      closeOnCancel: true,
-                                      onDismissed: () {
-                                        String? status = widget.chunkData.getRecordStatusRaw(index);
+                                  children: [
+                                    Flexible(
+                                        flex: 1,
+                                        fit: FlexFit.tight,
+                                        child: listEntry),
+                                    Flexible(
+                                        flex: 0,
+                                        fit: FlexFit.loose,
+                                        child: Padding(
+                                            padding: EdgeInsets.only(right: selected ? 2 : 5),
+                                            child: Icon(
+                                                Icons.arrow_forward_ios,
+                                                size: sizeArrow,
+                                                color: colArrow
+                                            )
+                                        )
+                                    )
+                                  ],
+                                );
+                              } else {
+                                //we need the padding to avoid jumps on selection
+                                listEntry = Padding(padding: EdgeInsets.only(right: selected ? 2 : 5), child: listEntry);
+                              }
 
-                                        if (status != null && !status.contains("DISMISSED")) {
-                                          if (_slideController.length > index) {
-                                            SlidableController ctrl = _slideController.elementAt(index);
-                                            ctrl.close(duration: const Duration(milliseconds: 0));
+                              if (selected) {
+                                ApplicationSettingsResponse applicationSettings = AppStyle
+                                    .of(context)
+                                    .applicationSettings;
 
-                                            _slideController.removeAt(index);
-                                          }
+                                Color? colSelection;
 
-                                          widget.chunkData.setStatusRaw(index, "DISMISSED");
+                                if (JVxColors.isLightTheme(context)) {
+                                  colSelection = applicationSettings.colors?.activeSelectionBackground;
+                                } else {
+                                  colSelection = applicationSettings.darkColors?.activeSelectionBackground;
+                                }
 
-                                          HapticUtil.medium();
+                                colSelection ??= Theme
+                                    .of(context)
+                                    .colorScheme
+                                    .primary;
 
-                                          setState(() {});
-                                        }
+                                colSelection = colSelection.withAlpha(Color.getAlphaFromOpacity(0.7));
 
-                                        slideActions.last.onPressed!(context);
-                                      },
+                                listEntry = Container(
+                                    decoration: BoxDecoration(
+                                      border: Border(right: BorderSide(color: colSelection, width: 3)),
                                     ),
-                                    motion: const StretchMotion(),
-                                    children: slideActions,
-                                  ),
-                                  child: listEntry
-                                )
-                              );
-                            }
+                                    child: listEntry
+                                );
+                              }
 
-                            if (asCard) {
-                              listEntry = Card(
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(cardBorderRadius),
-                                ),
-                                color: colBack,
-                                margin: const EdgeInsets.all(2),
-                                child: ClipPath(
-                                  clipper: ShapeBorderClipper(
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(cardBorderRadius)
+                              if (widget.slideActionFactory != null) {
+                                List<SlidableAction> slideActions = widget.slideActionFactory?.call(context, record) ?? [];
+
+                                listEntry = Theme(
+                                    data: Theme.of(context).copyWith(outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(iconColor: slideActions.isNotEmpty ? slideActions.first.foregroundColor : Colors.white, textStyle: const TextStyle(fontWeight: FontWeight.normal), iconSize: 16))),
+                                    child: Slidable(
+                                        key: UniqueKey(),
+                                        controller: slideCtrl,
+                                        closeOnScroll: true,
+                                        direction: Axis.horizontal,
+                                        enabled: widget.slideActionFactory != null && slideActions.isNotEmpty == true && widget.model.isEnabled,
+                                        groupTag: widget.slideActionFactory,
+                                        endActionPane: ActionPane(
+                                          extentRatio: 0.50,
+                                          dismissible: DismissiblePane(
+                                            closeOnCancel: true,
+                                            onDismissed: () {
+                                              String? status = widget.chunkData.getRecordStatusRaw(record);
+
+                                              if (status != null && !status.contains("DISMISSED")) {
+                                                if (_slideController.length > record) {
+                                                  SlidableController ctrl = _slideController.elementAt(record);
+                                                  ctrl.close(duration: const Duration(milliseconds: 0));
+
+                                                  _slideController.removeAt(record);
+                                                }
+
+                                                widget.chunkData.setStatusRaw(record, "DISMISSED");
+
+                                                HapticUtil.medium();
+
+                                                setState(() {});
+                                              }
+
+                                              slideActions.last.onPressed!(context);
+                                            },
+                                          ),
+                                          motion: const StretchMotion(),
+                                          children: slideActions,
+                                        ),
+                                        child: listEntry
                                     )
-                                  ), child: listEntry
-                                )
-                              );
-                            } else if (asCardFlat) {
-                              listEntry = Card(
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(cardBorderRadius),
-                                ),
-                                color: colBack,
-                                margin: const EdgeInsets.all(2),
-                                child: ClipPath(
-                                  clipper: ShapeBorderClipper(
+                                );
+                              }
+
+                              if (asCard) {
+                                listEntry = Card(
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(cardBorderRadius)
+                                      borderRadius: BorderRadius.circular(cardBorderRadius),
+                                    ),
+                                    color: colBack,
+                                    margin: const EdgeInsets.all(2),
+                                    child: ClipPath(
+                                        clipper: ShapeBorderClipper(
+                                            shape: RoundedRectangleBorder(
+                                                borderRadius: BorderRadius.circular(cardBorderRadius)
+                                            )
+                                        ), child: listEntry
                                     )
-                                  ),
-                                  child: listEntry
-                                )
+                                );
+                              } else if (asCardFlat) {
+                                listEntry = Card(
+                                    elevation: 0,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(cardBorderRadius),
+                                    ),
+                                    color: colBack,
+                                    margin: const EdgeInsets.all(2),
+                                    child: ClipPath(
+                                        clipper: ShapeBorderClipper(
+                                            shape: RoundedRectangleBorder(
+                                                borderRadius: BorderRadius.circular(cardBorderRadius)
+                                            )
+                                        ),
+                                        child: listEntry
+                                    )
+                                );
+                              }
+
+                              Widget listTile = ListTile(
+                                  minTileHeight: 10,
+                                  contentPadding: const EdgeInsets.all(0),
+                                  horizontalTitleGap: 0,
+                                  minVerticalPadding: 0,
+                                  title: listEntry
                               );
+
+                              if (widget.onTap != null || widget.onLongPress != null) {
+                                listTile = GestureDetector(
+                                  onTap: widget.onTap != null && widget.model.isEnabled
+                                      ? () {
+                                    widget.onTap!(record);
+
+                                    _closeSlidables();
+                                  }
+                                      : null,
+                                  onLongPressStart: widget.onLongPress != null && widget.model.isEnabled
+                                      ? (details) {
+                                    widget.onLongPress!(record, details.globalPosition);
+
+                                    _closeSlidables();
+                                  }
+                                      : null,
+                                  child: listTile,
+                                );
+                              }
+
+                              return listTile;
                             }
-
-                            Widget listTile = ListTile(
-                              minTileHeight: 10,
-                              contentPadding: const EdgeInsets.all(0),
-                              horizontalTitleGap: 0,
-                              minVerticalPadding: 0,
-                              title: listEntry
-                            );
-
-                            if (widget.onTap != null || widget.onLongPress != null) {
-                              listTile = GestureDetector(
-                                onTap: widget.onTap != null && widget.model.isEnabled
-                                    ? () {
-                                  widget.onTap!(index);
-
-                                  _closeSlidables();
-                                }
-                                    : null,
-                                onLongPressStart: widget.onLongPress != null && widget.model.isEnabled
-                                    ? (details) {
-                                  widget.onLongPress!(index, details.globalPosition);
-
-                                  _closeSlidables();
-                                }
-                                    : null,
-                                child: listTile,
-                              );
-                            }
-
-                            return listTile;
-                          },
+                          }
                         ),
                       ],
                     )
@@ -961,6 +1129,12 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
       return;
     }
 
+    final listIndex = _groups.isNotEmpty ? _listIndexByRowIndex[rowIndex] : rowIndex;
+
+    if (listIndex == null) {
+      return;
+    }
+
     if (widget.chunkData.data.isEmpty || rowIndex < 0) {
       if (rowIndex < 0) {
         selectedRowIndex = -1;
@@ -1001,7 +1175,7 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
     }
 
     final resultMap = observeResult.displayingChildModelMap;
-    final targetResult = resultMap[rowIndex];
+    final targetResult = resultMap[listIndex];
     final displayPercentage = targetResult?.displayPercentage ?? 0;
 
     //already fully visible -> don't scroll
@@ -1023,7 +1197,7 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
       duration: kThemeAnimationDuration,
       alignment: 0.5,
       curve: Curves.easeInOut,
-      index: rowIndex,
+      index: listIndex,
       offset: (targetOffset) {
         var obj = ObserverUtils.findRenderObject(_sliverContext);
 

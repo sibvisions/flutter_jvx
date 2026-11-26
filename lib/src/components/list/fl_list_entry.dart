@@ -23,6 +23,7 @@ import 'package:rfw/rfw.dart';
 import '../../flutter_ui.dart';
 import '../../model/component/fl_component_model.dart';
 import '../../model/data/column_definition.dart';
+import '../../model/data/subscriptions/data_record.dart';
 import '../../model/layout/alignments.dart';
 import '../../model/response/record_format.dart';
 import '../../service/api/shared/fl_component_classname.dart';
@@ -305,7 +306,32 @@ class FlListEntry extends FlStatelessWidget<FlTableModel> {
 
     //No rows, show an info text
     if (liRows.isEmpty) {
-      return Container(height: 30, color: Colors.red.shade300, child: Text(FlutterUI.translate("No columns")));
+      RecordStatus status = RecordStatus.parseRecordStatus(values, columnDefinitions);
+
+      Widget text;
+      Color? color;
+
+      if (status == RecordStatus.INSERTED) {
+        //a new record shouldn't look like an error
+        text = Text(FlutterUI.translate("New record"));
+      }
+      else {
+        text = Text(FlutterUI.translate("No columns"));
+        color = Colors.red.shade300;
+      }
+
+      return Container(
+        height: 40,
+        color: color,
+        child: Row(
+          children: [
+            Padding(
+              padding: EdgeInsets.only(left: 8),
+              child: text
+            )
+          ]
+        )
+      );
     }
 
     Widget? widget;
