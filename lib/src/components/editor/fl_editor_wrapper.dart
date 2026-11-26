@@ -24,7 +24,6 @@ import 'package:flutter/widgets.dart';
 import '../../flutter_ui.dart';
 import '../../model/command/api/set_values_command.dart';
 import '../../model/command/base_command.dart';
-import '../../model/command/ui/set_focus_command.dart';
 import '../../model/component/fl_component_model.dart';
 import '../../model/data/data_book.dart';
 import '../../model/data/subscriptions/data_record.dart';
@@ -40,7 +39,6 @@ import '../../util/jvx_logger.dart';
 import '../base_wrapper/base_comp_wrapper_state.dart';
 import '../base_wrapper/base_comp_wrapper_widget.dart';
 import '../base_wrapper/fl_stateless_data_widget.dart';
-import 'cell_editor/date/fl_date_cell_editor.dart';
 import 'cell_editor/fl_check_box_cell_editor.dart';
 import 'cell_editor/fl_dummy_cell_editor.dart';
 import 'cell_editor/fl_image_cell_editor.dart';
@@ -300,7 +298,7 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
     _onChangeTimer?.cancel();
 
     if (changeType == ValueChangeType.ClearButton) {
-      _valueBeforeClear = _currentValue != null && _currentValues != "" ? _currentValue : _currentValues;
+      _valueBeforeClear = _currentValue != null && _currentValue != "" ? _currentValue : _currentValues;
     }
 
     if (model.savingImmediate) {
@@ -410,7 +408,7 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
     _onChangeTimer?.cancel();
 
     if (action == FlTextFieldModel.CLEAR_KEY) {
-      _valueBeforeClear = _currentValue != null && _currentValues != "" ? _currentValue : _currentValues;
+      _valueBeforeClear = _currentValue != null && _currentValue != "" ? _currentValue : _currentValues;
     }
 
     if (_isSameValue(value) || !model.isEnabled) {
