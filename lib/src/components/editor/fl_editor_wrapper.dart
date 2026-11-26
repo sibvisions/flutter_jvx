@@ -171,6 +171,8 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
             dynamic value = _valueBeforeClear;
             _valueBeforeClear = null;
 
+            _onChangeTimer?.cancel();
+
             _onValueChanged(value);
           }
         },
