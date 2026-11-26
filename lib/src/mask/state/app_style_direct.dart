@@ -114,6 +114,19 @@ class AppStyleDirect {
       ?? JVxColors.BORDER_RADIUS;
   }
 
+  Color? listGroupBackground() {
+    return ParseUtil.parseHexColor(style(AppStyle.themeListGroupBackground));
+  }
+
+  Color? listGroupForeground() {
+    return ParseUtil.parseHexColor(style(AppStyle.themeListGroupForeground));
+  }
+
+  double listGroupBorderRadius() {
+    return ParseUtil.parseDouble(style(AppStyle.themeListGroupBorderRadius))
+           ?? JVxColors.BORDER_RADIUS;
+  }
+
   double listCardBorderRadius() {
     return ParseUtil.parseDouble(style(AppStyle.themeListCardBorderRadius))
       ?? ParseUtil.parseDouble(style(AppStyle.themeListBorderRadius))

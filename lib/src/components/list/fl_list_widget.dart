@@ -568,9 +568,11 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
     Color colCardBackground = style.listCardBackground() ?? Theme.of(context).colorScheme.surface;
     Color colCardBackgroundOdd = style.listCardBackgroundOdd() ?? colCardBackground;
     Color colCardBackgroundEven = style.listCardBackgroundEven() ?? colCardBackground;
-    Color colGroupBackground = Theme.of(context).colorScheme.surface;
+    Color colGroupBackground = style.listGroupBackground() ?? Theme.of(context).colorScheme.surface;
+    Color? colGroupForeground = style.listGroupForeground();
     Color colArrow = style.listArrowColor() ?? Colors.grey.shade300;
     double? sizeArrow = style.listArrowSize();
+    double? groupBorderRadius = style.listGroupBorderRadius();
 
     double? sizeImage = style.listImageSize();
 
@@ -648,45 +650,18 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
                                 listEntry = Offstage();
                               }
                               else {
-                                listEntry = Padding(padding: const EdgeInsets.all(8), child: Text(record, style: Theme
-                                    .of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.w500)));
+                                listEntry = Padding(
+                                  padding: const EdgeInsets.all(8),
+                                  child: Text(
+                                    record,
+                                    style: theme.textTheme.titleMedium?.copyWith(
+                                      color: colGroupForeground,
+                                      fontWeight: FontWeight.w500
+                                    )
+                                  )
+                                );
 
-                                if (asCard) {
-                                  listEntry = Card(
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(cardBorderRadius),
-                                      ),
-                                      color: colGroupBackground,
-                                      margin: const EdgeInsets.all(2),
-                                      child: ClipPath(
-                                          clipper: ShapeBorderClipper(
-                                              shape: RoundedRectangleBorder(
-                                                  borderRadius: BorderRadius.circular(cardBorderRadius)
-                                              )
-                                          ), child: listEntry
-                                      )
-                                  );
-                                } else if (asCardFlat) {
-                                  listEntry = Card(
-                                      elevation: 0,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(cardBorderRadius),
-                                      ),
-                                      color: colGroupBackground,
-                                      margin: const EdgeInsets.all(2),
-                                      child: ClipPath(
-                                          clipper: ShapeBorderClipper(
-                                              shape: RoundedRectangleBorder(
-                                                  borderRadius: BorderRadius.circular(cardBorderRadius)
-                                              )
-                                          ),
-                                          child: listEntry
-                                      )
-                                  );
-                                }
+                                listEntry = _wrapCard(context, listEntry, asCard, asCardFlat, colGroupBackground, groupBorderRadius);
                               }
 
                               Widget listTile = ListTile(
@@ -719,21 +694,21 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
                               Color colBack = rowIndex % 2 == 0 ? colCardBackgroundEven : colCardBackgroundOdd;
 
                               Widget listEntry = FlListEntry(
-                                  model: widget.model,
-                                  runtime: uiTemplate != null ? _runtime : null,
-                                  index: record,
-                                  columnDefinitions: widget.chunkData.columnDefinitions,
-                                  cellEditors: widget.cellEditors,
-                                  isSelected: selected,
-                                  values: widget.chunkData.data[record]!,
-                                  recordFormat: widget.chunkData.recordFormats?[widget.model.name],
-                                  columnsPerRow: mapColumnsPerRow,
-                                  columnSeparator: columnSeparator,
-                                  mainAxisAlignment: verticalAlign,
-                                  entryBuilder: widget.entryBuilder,
-                                  background: noImageBackground ? Colors.transparent : null,
-                                  imageSize: sizeImage,
-                                  onEndEditing: widget.onEndEditing
+                                model: widget.model,
+                                runtime: uiTemplate != null ? _runtime : null,
+                                index: record,
+                                columnDefinitions: widget.chunkData.columnDefinitions,
+                                cellEditors: widget.cellEditors,
+                                isSelected: selected,
+                                values: widget.chunkData.data[record]!,
+                                recordFormat: widget.chunkData.recordFormats?[widget.model.name],
+                                columnsPerRow: mapColumnsPerRow,
+                                columnSeparator: columnSeparator,
+                                mainAxisAlignment: verticalAlign,
+                                entryBuilder: widget.entryBuilder,
+                                background: noImageBackground ? Colors.transparent : null,
+                                imageSize: sizeImage,
+                                onEndEditing: widget.onEndEditing
                               );
 
                               if (entryPadding != null) {
@@ -768,9 +743,7 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
                               }
 
                               if (selected) {
-                                ApplicationSettingsResponse applicationSettings = AppStyle
-                                    .of(context)
-                                    .applicationSettings;
+                                ApplicationSettingsResponse applicationSettings = AppStyle.of(context).applicationSettings;
 
                                 Color? colSelection;
 
@@ -840,39 +813,7 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
                                 );
                               }
 
-                              if (asCard) {
-                                listEntry = Card(
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(cardBorderRadius),
-                                    ),
-                                    color: colBack,
-                                    margin: const EdgeInsets.all(2),
-                                    child: ClipPath(
-                                        clipper: ShapeBorderClipper(
-                                            shape: RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.circular(cardBorderRadius)
-                                            )
-                                        ), child: listEntry
-                                    )
-                                );
-                              } else if (asCardFlat) {
-                                listEntry = Card(
-                                    elevation: 0,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(cardBorderRadius),
-                                    ),
-                                    color: colBack,
-                                    margin: const EdgeInsets.all(2),
-                                    child: ClipPath(
-                                        clipper: ShapeBorderClipper(
-                                            shape: RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.circular(cardBorderRadius)
-                                            )
-                                        ),
-                                        child: listEntry
-                                    )
-                                );
-                              }
+                              listEntry = _wrapCard(context, listEntry, asCard, asCardFlat, colBack, cardBorderRadius);
 
                               Widget listTile = ListTile(
                                   minTileHeight: 10,
@@ -1020,6 +961,44 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
     }
 
     return list;
+  }
+
+  Widget _wrapCard(BuildContext context, Widget widget, bool asCard, bool asCardFlat, Color? background, double radius) {
+    if (asCard) {
+      return Card(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radius),
+        ),
+        color: background,
+        margin: const EdgeInsets.all(2),
+        child: ClipPath(
+          clipper: ShapeBorderClipper(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(radius)
+            )
+          ), child: widget
+        )
+      );
+    } else if (asCardFlat) {
+      return Card(
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(radius),
+          ),
+          color: background,
+          margin: const EdgeInsets.all(2),
+          child: ClipPath(
+              clipper: ShapeBorderClipper(
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(radius)
+                  )
+              ),
+              child: widget
+          )
+      );
+    }
+
+    return widget;
   }
 
   Widget _withBorder(BuildContext context, Widget list) {

@@ -73,6 +73,9 @@ class AppStyle extends InheritedWidget {
   static const String themeListArrowColor = "theme.data.list.arrow.color";
   static const String themeListArrowSize = "theme.data.list.arrow.size";
   static const String themeListCardSpacing = "theme.data.list.card.spacing";
+  static const String themeListGroupBackground = "theme.data.list.group.background";
+  static const String themeListGroupForeground = "theme.data.list.group.foreground";
+  static const String themeListGroupBorderRadius = "theme.data.list.group.borderRadius";
   static const String themeListFloatingButtonBackground = "theme.data.list.floatingbutton.background";
   static const String themeListFloatingButtonForeground = "theme.data.list.floatingbutton.foreground";
 
