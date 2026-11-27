@@ -367,7 +367,20 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
           listGroup.add(i);
         }
 
-        _groups.forEach((name, list) {
+        //asc
+        final sortedGroups = _groups.keys.toList()..sort();
+        //desc
+        //final sortedKeys = _groups.keys.toList()..sort((a, b) => b.compareTo(a));
+        final Map<String, List<int>> sortedMap = {};
+
+        for (final key in sortedGroups) {
+          final value = _groups[key];
+          if (value != null) {
+            sortedMap[key] = value;
+          }
+        }
+
+        sortedMap.forEach((name, list) {
           _data.add(name);
 
           for (int i = 0; i < list.length; i++) {
