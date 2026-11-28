@@ -609,7 +609,7 @@ class _FlTableWrapperState extends BaseCompWrapperState<FlTableModel> with FlDat
   }
 
   void _onLongPress(int rowIndex, String columnName, ICellEditor cellEditor, Offset globalPosition) {
-    List<PopupMenuEntry<DataContextMenuItemType>> popupMenuEntries = <PopupMenuEntry<DataContextMenuItemType>>[];
+    List<PopupMenuEntry<dynamic>> popupMenuEntries = <PopupMenuEntry<dynamic>>[];
 
     int separator = 0;
 

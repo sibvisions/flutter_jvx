@@ -479,8 +479,8 @@ class _FlListWrapperState extends BaseCompWrapperState<FlTableModel> with FlData
       selectRecord(index, force: true);
   }
 
-  void _onLongPress(int index, Offset globalPosition) {
-    List<PopupMenuEntry<DataContextMenuItemType>> popupMenuEntries = <PopupMenuEntry<DataContextMenuItemType>>[];
+  void _onLongPress(int index, Offset globalPosition, List<ContextMenuItemDefinition>? customItems) {
+    List<PopupMenuEntry<dynamic>> popupMenuEntries = <PopupMenuEntry<dynamic>>[];
 
     int separator = 0;
 
@@ -510,10 +510,21 @@ class _FlListWrapperState extends BaseCompWrapperState<FlTableModel> with FlData
       popupMenuEntries.insert(separator, const PopupMenuDivider(height: 3));
     }
 
+    if (customItems != null) {
+      popupMenuEntries.add(const PopupMenuDivider(height: 3));
+
+      customItems.forEach((element) => popupMenuEntries.add(createContextMenuItem(element.icon, element.label, element.action)));
+    }
+
     if (popupMenuEntries.isNotEmpty) {
       showPopupMenu(context, globalPosition, popupMenuEntries).then((type) {
         if (type != null) {
-          _menuItemPressed(type, index);
+          if (type is DataContextMenuItemType) {
+            _menuItemPressed(type, index);
+          }
+          else {
+            customItems!.firstWhere((element) => type == element.action).callBack(index);
+          }
         }
       });
     }

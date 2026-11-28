@@ -47,11 +47,13 @@ import 'localwidgets/list_image.dart';
 import 'localwidgets/list_space.dart';
 
 typedef ListTapCallback = void Function(int rowIndex);
-typedef ListLongPressCallback = void Function(int rowIndex, Offset globalPosition);
+typedef ListLongPressCallback = void Function(int rowIndex, Offset globalPosition, List<ContextMenuItemDefinition>? customItems);
 typedef ListValueChangedCallback = void Function(dynamic value, int row, String column);
 typedef ListSlideActionFactory = List<SlidableAction> Function(BuildContext context, int row);
 typedef ListScrollCallback = void Function(ScrollNotification scrollNotification);
 typedef ListScrollEndCallback = bool Function();
+typedef ListCustomMenuItemCallback = void Function(int index);
+typedef ContextMenuItemDefinition = ({String action, String label, IconData icon, ListCustomMenuItemCallback callBack});
 
 class FlListWidget extends FlStatefulWidget<FlTableModel> {
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -222,6 +224,9 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
   /// Whether to show a border around the list (style definition)
   bool withBorder = false;
 
+  /// Whether to sort ascending
+  bool sortAsc = true;
+
   /// The vertical alignment of entry content (style definition)
   MainAxisAlignment? vAlign;
 
@@ -230,6 +235,9 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
 
   /// The column separators (style definition)
   List<String>? columnSeparator;
+
+  /// Custom menu items
+  List<ContextMenuItemDefinition>? customMenuItems;
 
   /// The current future for the ui template (style definition)
   Future<dynamic>? uiTemplateFuture;
@@ -332,10 +340,10 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
 
   /// Initializes data
   void _initData() {
+    customMenuItems = null;
+
     _groups.clear();
-    _data.clear();
     _groupByRowIndex.clear();
-    _listIndexByRowIndex.clear();
 
     bool initDone = false;
 
@@ -367,38 +375,66 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
           listGroup.add(i);
         }
 
-        //asc
-        final sortedGroups = _groups.keys.toList()..sort();
-        //desc
-        //final sortedKeys = _groups.keys.toList()..sort((a, b) => b.compareTo(a));
-        final Map<String, List<int>> sortedMap = {};
+        _sortGroups();
 
-        for (final key in sortedGroups) {
-          final value = _groups[key];
-          if (value != null) {
-            sortedMap[key] = value;
-          }
-        }
+        customMenuItems = [
+          (action: "SORT_GROUP", label: "Sort group", icon: Icons.swap_vert, callBack: (index) {
+            sortAsc = !sortAsc;
 
-        sortedMap.forEach((name, list) {
-          _data.add(name);
-
-          for (int i = 0; i < list.length; i++) {
-            _data.add(list[i]);
-
-            _listIndexByRowIndex[list[i]] = _data.length - 1;
-          }
-        });
+            _sortGroups();
+            setState(() {});
+          })
+        ];
 
         initDone = true;
       }
     }
 
     if (!initDone) {
+      _data.clear();
+
       for (int i = 0, cnt = widget.chunkData.data.length; i < cnt; i++) {
         _data.add(i);
       }
     }
+  }
+
+  /// Sort groups
+  void _sortGroups() {
+    if (_groups.isEmpty) {
+      return;
+    }
+
+    _data.clear();
+
+    _listIndexByRowIndex.clear();
+
+    List<String> sortedGroups;
+
+    if (sortAsc) {
+      sortedGroups = _groups.keys.toList()..sort();
+    }
+    else {
+      sortedGroups = _groups.keys.toList()..sort((a, b) => b.compareTo(a));
+    }
+    final Map<String, List<int>> sortedMap = {};
+
+    for (final key in sortedGroups) {
+      final value = _groups[key];
+      if (value != null) {
+        sortedMap[key] = value;
+      }
+    }
+
+    sortedMap.forEach((name, list) {
+      _data.add(name);
+
+      for (int i = 0; i < list.length; i++) {
+        _data.add(list[i]);
+
+        _listIndexByRowIndex[list[i]] = _data.length - 1;
+      }
+    });
   }
 
   @override
@@ -847,7 +883,7 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
                                       : null,
                                   onLongPressStart: widget.onLongPress != null && widget.model.isEnabled
                                       ? (details) {
-                                    widget.onLongPress!(record, details.globalPosition);
+                                    widget.onLongPress!(record, details.globalPosition, customMenuItems);
 
                                     _closeSlidables();
                                   }
@@ -962,7 +998,7 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
           behavior: HitTestBehavior.opaque,
           onLongPressStart: widget.onLongPress != null && widget.model.isEnabled
             ? (details) {
-                widget.onLongPress?.call(-1, details.globalPosition);
+                widget.onLongPress?.call(-1, details.globalPosition, customMenuItems);
 
                 _closeSlidables();
               }

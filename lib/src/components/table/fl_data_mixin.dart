@@ -379,8 +379,8 @@ mixin FlDataMixin {
   }
 
   /// Creates a single item for a popup menu.
-  PopupMenuItem<DataContextMenuItemType> createContextMenuItem(IconData icon, String text, DataContextMenuItemType value, [double ? iconSize]) {
-    return PopupMenuItem<DataContextMenuItemType>(
+  PopupMenuItem<dynamic> createContextMenuItem(IconData icon, String text, dynamic value, [double ? iconSize]) {
+    return PopupMenuItem<dynamic>(
       enabled: true,
       value: value,
       child: Row(
