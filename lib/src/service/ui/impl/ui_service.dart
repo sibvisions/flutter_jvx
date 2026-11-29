@@ -1365,8 +1365,10 @@ class UiService implements IUiService {
     }
 
     if (_appManager != null) {
+      Map<String, CustomMenuItem> cmi = _appManager!.customMenuItems;
+
       _appManager!.customScreens.forEach((key, screen) {
-        CustomMenuItem? customMenuItem = _appManager!.customMenuItems[key];
+        CustomMenuItem? customMenuItem = cmi[key];
 
         MenuItemModel? oldMenuItem;
 

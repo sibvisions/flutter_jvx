@@ -33,7 +33,7 @@ enum UploadType {
 }
 
 abstract class FilePickerDialog {
-    static Future<XFile?> openFilePicker() {
+    static Future<XFile?> openFilePicker({bool useCamera = true, bool useGallery = true, List<String>? allowedExtensions}) {
         BuildContext context = FlutterUI.getCurrentContext()!;
 
         if (kIsWeb) {
@@ -87,54 +87,56 @@ abstract class FilePickerDialog {
                                             ),
                                         ],
                                     ),
+                                    if (useCamera)
+                                      Material(
+                                        color: Colors.transparent,
+                                        child: InkWell(
+                                          onTap: () => pick(UploadType.CAMERA).then((val) => {if (context.mounted) { Navigator.of(context).pop(val)}}),
+                                          child: Padding(
+                                              padding: const EdgeInsets.all(16.0),
+                                              child: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.start,
+                                                  children: [
+                                                      FaIcon(
+                                                          FontAwesomeIcons.camera,
+                                                          color: Theme.of(context).colorScheme.primary,
+                                                      ),
+                                                      const SizedBox(width: 15),
+                                                      Text(
+                                                          FlutterUI.translate("Camera"),
+                                                          style: const TextStyle(fontSize: 18),
+                                                      ),
+                                                  ],
+                                              ),
+                                          ),
+                                      )),
+                                    if (useGallery)
+                                      Material(
+                                        color: Colors.transparent,
+                                        child: InkWell(
+                                          onTap: () => pick(UploadType.GALLERY).then((val) => {if (context.mounted) { Navigator.of(context).pop(val)}} ),
+                                          child: Padding(
+                                              padding: const EdgeInsets.all(16.0),
+                                              child: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.start,
+                                                  children: [
+                                                      FaIcon(
+                                                          FontAwesomeIcons.images,
+                                                          color: Theme.of(context).colorScheme.primary,
+                                                      ),
+                                                      const SizedBox(width: 15),
+                                                      Text(
+                                                          FlutterUI.translate("Gallery"),
+                                                          style: const TextStyle(fontSize: 18),
+                                                      ),
+                                                  ],
+                                              ),
+                                          ),
+                                      )),
                                     Material(
                                       color: Colors.transparent,
                                       child: InkWell(
-                                        onTap: () => pick(UploadType.CAMERA).then((val) => {if (context.mounted) { Navigator.of(context).pop(val)}}),
-                                        child: Padding(
-                                            padding: const EdgeInsets.all(16.0),
-                                            child: Row(
-                                                mainAxisAlignment: MainAxisAlignment.start,
-                                                children: [
-                                                    FaIcon(
-                                                        FontAwesomeIcons.camera,
-                                                        color: Theme.of(context).colorScheme.primary,
-                                                    ),
-                                                    const SizedBox(width: 15),
-                                                    Text(
-                                                        FlutterUI.translate("Camera"),
-                                                        style: const TextStyle(fontSize: 18),
-                                                    ),
-                                                ],
-                                            ),
-                                        ),
-                                    )),
-                                    Material(
-                                      color: Colors.transparent,
-                                      child: InkWell(
-                                        onTap: () => pick(UploadType.GALLERY).then((val) => {if (context.mounted) { Navigator.of(context).pop(val)}} ),
-                                        child: Padding(
-                                            padding: const EdgeInsets.all(16.0),
-                                            child: Row(
-                                                mainAxisAlignment: MainAxisAlignment.start,
-                                                children: [
-                                                    FaIcon(
-                                                        FontAwesomeIcons.images,
-                                                        color: Theme.of(context).colorScheme.primary,
-                                                    ),
-                                                    const SizedBox(width: 15),
-                                                    Text(
-                                                        FlutterUI.translate("Gallery"),
-                                                        style: const TextStyle(fontSize: 18),
-                                                    ),
-                                                ],
-                                            ),
-                                        ),
-                                    )),
-                                    Material(
-                                      color: Colors.transparent,
-                                      child: InkWell(
-                                        onTap: () => pick(UploadType.FILE_SYSTEM).then((val) => {if (context.mounted) { Navigator.of(context).pop(val)}}),
+                                        onTap: () => pick(UploadType.FILE_SYSTEM, allowedExtensions: allowedExtensions).then((val) => {if (context.mounted) { Navigator.of(context).pop(val)}}),
                                         child: Padding(
                                             padding: const EdgeInsets.all(16.0),
                                             child: Row(
@@ -158,7 +160,7 @@ abstract class FilePickerDialog {
             });
     }
 
-    static Future<XFile?> pick(UploadType type) async {
+    static Future<XFile?> pick(UploadType type, {List<String>? allowedExtensions}) async {
         Size? resolution = ConfigUtil.getPictureSize(IConfigService().pictureResolution.value);
 
         int? quality = IConfigService().pictureQuality.value;
@@ -190,7 +192,7 @@ abstract class FilePickerDialog {
 
                     return pickedFile;
                 case UploadType.FILE_SYSTEM:
-                    PlatformFile? result = await FilePicker.pickFile();
+                    PlatformFile? result = await FilePicker.pickFile(allowedExtensions: allowedExtensions);
 
                     XFile? pickedFile = result?.xFile;
                     if (pickedFile != null) {

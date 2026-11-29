@@ -44,6 +44,7 @@ class FlButtonWidget<T extends FlButtonModel> extends FlStatelessWidget<T> {
   static const String CALL_ITEM = "CallMenuItem";
   static const String GEO_LOCATION_BUTTON = "GeoLocationButton";
   static const String GEO_LOCATION_ITEM = "GeoLocationMenuItem";
+  static const String DEVICE_ACTION_BUTTON = "DeviceActionButton";
   static const String EXPORT_ON_DEVICE_BUTTON = "ExportOnDeviceButton";
   static const String EXPORT_ON_DEVICE_ITEM = "ExportOnDeviceMenuItem";
 

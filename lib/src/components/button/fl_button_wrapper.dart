@@ -30,6 +30,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
+import '../../custom/app_manager.dart';
 import '../../flutter_ui.dart';
 import '../../mask/error/error_dialog.dart';
 import '../../model/command/api/press_button_command.dart';
@@ -299,7 +300,11 @@ class FlButtonWrapperState<T extends FlButtonModel> extends BaseCompWrapperState
 
       if (model.isHyperLink) {
         _openUrl();
-      } else if (!kIsWeb) {
+      }
+      else if (model.classNameEventSourceRef == FlButtonWidget.DEVICE_ACTION_BUTTON) {
+        _deviceAction(model);
+      }
+      else if (!kIsWeb) {
         if (model.classNameEventSourceRef == FlButtonWidget.OFFLINE_BUTTON ||
             pressModel?.classNameEventSourceRef == FlButtonWidget.OFFLINE_ITEM) {
           _goOffline();
@@ -368,6 +373,14 @@ class FlButtonWrapperState<T extends FlButtonModel> extends BaseCompWrapperState
         _sendScannerResult(itemModel, barcodes);
       }),
     );
+  }
+
+  void _deviceAction(FlButtonModel itemModel) {
+    DeviceButtonAction? action = IUiService().getAppManager()?.getDeviceButtonAction(itemModel.action);
+
+    if (action != null) {
+      action(itemModel);
+    }
   }
 
   void _sendScannerResult(FlButtonModel itemModel, List<Barcode> barcodes) {

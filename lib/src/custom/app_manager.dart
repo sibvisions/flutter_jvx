@@ -25,6 +25,7 @@ import '../components/list/fl_list_entry.dart';
 import '../mask/menu/menu.dart';
 import '../model/api_interaction.dart';
 import '../model/command/base_command.dart';
+import '../model/component/fl_component_model.dart';
 import '../model/config/application_parameters.dart';
 import '../model/menu/menu_model.dart';
 import '../model/request/api_request.dart';
@@ -40,20 +41,35 @@ abstract class AppManager {
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
   /// Map of all registered customs screens.
-  final LinkedHashMap<String, CustomScreen> customScreens = LinkedHashMap();
+  final LinkedHashMap<String, CustomScreen> _customScreens = LinkedHashMap();
+
+  /// Access to the map of registered custom screens.
+  LinkedHashMap<String, CustomScreen> get customScreens => LinkedHashMap.of(_customScreens);
 
   /// Custom components that will replace original components.
-  final Map<String, CustomComponent> replaceComponents = {};
+  final Map<String, CustomComponent> _replaceComponents = {};
+
+  /// Access to the map of replace components
+  Map<String, CustomComponent> get replaceComponents => Map.unmodifiableOf(_replaceComponents);
 
   /// The menu item, which is the way to access the registered screens.
   ///
   /// If there is no menu item for a custom screen, we will either:
   /// * Use the original menu item (if this screen replaces an existing screen).
   /// * Create a menu item on best-effort basis using properties of the screen.
-  final Map<String, CustomMenuItem> customMenuItems = {};
+  final Map<String, CustomMenuItem> _customMenuItems = {};
+
+  /// Access to the map of custom menu items.
+  Map<String, CustomMenuItem> get customMenuItems => Map.unmodifiableOf(_customMenuItems);
 
   /// Map of all custom list entry builder.
-  final Map<String, ListEntryBuilder> customListEntryBuilder = {};
+  final Map<String, ListEntryBuilder> _customListEntryBuilder = {};
+
+  /// Access to the map of custom list entry builder.
+  Map<String, ListEntryBuilder> get customListEntryBuilder => Map.unmodifiableOf(_customListEntryBuilder);
+
+  /// Map of all device button actions.
+  final Map<String, DeviceButtonAction> _deviceButtonActions = {};
 
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // Initialization
@@ -93,20 +109,22 @@ abstract class AppManager {
       !customScreen.showOffline || customScreen.showOnline || menuItem != null,
       "Custom offline screens require a menu entry.",
     );
+
     if (menuItem != null) {
-      customMenuItems[customScreen.key] = menuItem;
+      _customMenuItems[customScreen.key] = menuItem;
     }
-    customScreens[customScreen.key] = customScreen;
+
+    _customScreens[customScreen.key] = customScreen;
   }
 
   /// Defines a custom component which is a replacement for an existing component
   void replaceComponent(CustomComponent customComponent) {
-    replaceComponents[customComponent.componentName] = customComponent;
+    _replaceComponents[customComponent.componentName] = customComponent;
   }
 
   /// Registers a custom list entry builder for the given [componentName]
   void registerListEntryBuilder(String componentName, ListEntryBuilder builder) {
-    customListEntryBuilder[componentName] = builder;
+    _customListEntryBuilder[componentName] = builder;
   }
 
   /// Gets called on menu mode selection. Default implementation returns original [currentMode]
@@ -188,6 +206,21 @@ abstract class AppManager {
 
   /// Gets a custom handler for server-side push messages
   PushMessageHandler? getPushMessageHandler() => null;
+
+  /// Registers a device button action by name
+  void registerDeviceButtonAction(String name, DeviceButtonAction? action) {
+    if (action == null) {
+      _deviceButtonActions.remove(name);
+    }
+    else {
+      _deviceButtonActions[name] = action;
+    }
+  }
+
+  /// Gets a specific device button action
+  DeviceButtonAction? getDeviceButtonAction(String name) {
+    return _deviceButtonActions[name];
+  }
 }
 
 abstract class PushMessageHandler {
@@ -196,3 +229,5 @@ abstract class PushMessageHandler {
   /// handler. If [false] the message will be handled by default implementation.
   bool handleMessage(dynamic data);
 }
+
+typedef DeviceButtonAction = void Function(FlButtonModel model);
