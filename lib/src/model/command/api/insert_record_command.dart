@@ -22,6 +22,12 @@ class InsertRecordCommand extends DalCommand {
   // Class members
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+  /// List of columns, order of which corresponds to order of values list
+  final List<String>? columnNames;
+
+  /// List of values, order of which corresponds to order of columnsName list
+  final List<dynamic>? values;
+
   /// After which row number the new record will be inserted
   final int? rowNumber;
 
@@ -36,6 +42,8 @@ class InsertRecordCommand extends DalCommand {
     required super.dataProvider,
     this.rowNumber,
     this.before,
+    this.columnNames,
+    this.values,
     required super.reason,
     super.showLoading,
   });
@@ -46,7 +54,7 @@ class InsertRecordCommand extends DalCommand {
 
   @override
   String propertiesAsString() {
-    return "rowNumber: $rowNumber, before: $before, ${super.propertiesAsString()}";
+    return "rowNumber: $rowNumber, before: $before, columnNames: $columnNames, values: $values, ${super.propertiesAsString()}";
   }
 
 }

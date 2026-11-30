@@ -301,8 +301,9 @@ class FlButtonWrapperState<T extends FlButtonModel> extends BaseCompWrapperState
       if (model.isHyperLink) {
         _openUrl();
       }
-      else if (model.classNameEventSourceRef == FlButtonWidget.DEVICE_ACTION_BUTTON) {
-        _deviceAction(model);
+      else if (pressModel?.classNameEventSourceRef == FlButtonWidget.DEVICE_ACTION_BUTTON
+               || pressModel?.classNameEventSourceRef == FlButtonWidget.DEVICE_ACTION_ITEM) {
+        _deviceAction(pressModel!);
       }
       else if (!kIsWeb) {
         if (model.classNameEventSourceRef == FlButtonWidget.OFFLINE_BUTTON ||
@@ -376,7 +377,7 @@ class FlButtonWrapperState<T extends FlButtonModel> extends BaseCompWrapperState
   }
 
   void _deviceAction(FlButtonModel itemModel) {
-    DeviceButtonAction? action = IUiService().getAppManager()?.getDeviceButtonAction(itemModel.action);
+    DeviceButtonAction? action = IUiService().getAppManager()?.getDeviceButtonAction(itemModel.actionCommand);
 
     if (action != null) {
       action(itemModel);

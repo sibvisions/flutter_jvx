@@ -124,6 +124,8 @@ abstract class ApiObjectProperty {
   static const String saveLock = "saveLock";
   static const String editLock = "editLock";
   static const String scanFormats = "scanFormats";
+  static const String actionCommand = "actionCommand";
+  static const String properties = "properties";
 
   // Can occur in both request & response
   static const String clientId = "clientId";

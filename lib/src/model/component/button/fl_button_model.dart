@@ -116,11 +116,14 @@ class FlButtonModel extends FlComponentModel {
   /// Column name for geolocation button
   String longitudeColumnName = "";
 
-  /// The action name
-  String action = "";
+  /// The action command
+  String actionCommand = "";
 
   /// List of supported scan formats
   List<BarcodeFormat>? scanFormats;
+
+  /// Additional properties
+  Map<String, dynamic>? properties;
 
   /// If the button is a slider button
   bool get isSlideStyle =>
@@ -281,11 +284,18 @@ class FlButtonModel extends FlComponentModel {
       currentValue: longitudeColumnName,
     );
 
-    action = getPropertyValue(
+    actionCommand = getPropertyValue(
       json: newJson,
-      key: ApiObjectProperty.action,
-      defaultValue: defaultModel.action,
-      currentValue: action,
+      key: ApiObjectProperty.actionCommand,
+      defaultValue: defaultModel.actionCommand,
+      currentValue: actionCommand,
+    );
+
+    properties = getPropertyValue<Map<String, dynamic>?>(
+      json: newJson,
+      key: ApiObjectProperty.properties,
+      defaultValue: defaultModel.properties,
+      currentValue: properties,
     );
 
     scanFormats = getPropertyValue<List<BarcodeFormat>?>(

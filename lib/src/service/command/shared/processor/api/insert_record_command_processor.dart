@@ -27,7 +27,9 @@ class InsertRecordCommandProcessor extends ICommandProcessor<InsertRecordCommand
       ApiInsertRecordRequest(
         dataProvider: command.dataProvider,
         rowNumber: command.rowNumber,
-        before: command.before
+        before: command.before,
+        columnNames: command.columnNames,
+        values: command.values
       ),
     );
   }

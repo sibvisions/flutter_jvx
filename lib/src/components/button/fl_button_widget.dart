@@ -45,6 +45,7 @@ class FlButtonWidget<T extends FlButtonModel> extends FlStatelessWidget<T> {
   static const String GEO_LOCATION_BUTTON = "GeoLocationButton";
   static const String GEO_LOCATION_ITEM = "GeoLocationMenuItem";
   static const String DEVICE_ACTION_BUTTON = "DeviceActionButton";
+  static const String DEVICE_ACTION_ITEM = "DeviceActionMenuItem";
   static const String EXPORT_ON_DEVICE_BUTTON = "ExportOnDeviceButton";
   static const String EXPORT_ON_DEVICE_ITEM = "ExportOnDeviceMenuItem";
 
@@ -138,6 +139,7 @@ class FlButtonWidget<T extends FlButtonModel> extends FlStatelessWidget<T> {
     focusNode.canRequestFocus = isButtonFocusable;
 
     if (model.classNameEventSourceRef == FlButtonWidget.EXPORT_ON_DEVICE_BUTTON ||
+        model.classNameEventSourceRef == FlButtonWidget.DEVICE_ACTION_BUTTON ||
         loading) {
       return ElevatedProgressButton(
         focusNode: focusNode,
