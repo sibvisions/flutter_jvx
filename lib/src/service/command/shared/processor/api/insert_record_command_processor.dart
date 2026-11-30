@@ -29,7 +29,8 @@ class InsertRecordCommandProcessor extends ICommandProcessor<InsertRecordCommand
         rowNumber: command.rowNumber,
         before: command.before,
         columnNames: command.columnNames,
-        values: command.values
+        values: command.values,
+        save: command.save
       ),
     );
   }

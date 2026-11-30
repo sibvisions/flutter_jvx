@@ -37,6 +37,9 @@ class ApiInsertRecordRequest extends ApplicationRequest {
   /// Insert before or after selected record
   final bool? before;
 
+  /// Whether to save immediate
+  final bool? save;
+
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // Initialization
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -47,6 +50,7 @@ class ApiInsertRecordRequest extends ApplicationRequest {
     this.before,
     this.columnNames,
     this.values,
+    this.save
   });
 
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -60,6 +64,7 @@ class ApiInsertRecordRequest extends ApplicationRequest {
     if (rowNumber != null) ApiObjectProperty.rowNumber: rowNumber,
     if (before != null) ApiObjectProperty.before: before,
     if (columnNames != null) ApiObjectProperty.columnNames: columnNames,
-    if (values != null )ApiObjectProperty.values: values
+    if (values != null )ApiObjectProperty.values: values,
+    if (save != null) ApiObjectProperty.save: save
   };
 }

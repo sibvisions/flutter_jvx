@@ -43,6 +43,9 @@ class ApiSetValuesRequest extends ApplicationRequest {
   /// This row index will be checked if the filter applies, otherwise checks every row until the filter applies.
   final int? rowNumber;
 
+  /// Whether to save immediate
+  final bool? save;
+
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // Initialization
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -54,6 +57,7 @@ class ApiSetValuesRequest extends ApplicationRequest {
     this.filter,
     this.rowNumber,
     this.editorColumnName,
+    this.save
   });
 
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -69,5 +73,6 @@ class ApiSetValuesRequest extends ApplicationRequest {
         if (filter != null) ApiObjectProperty.filter: filter?.toJson(),
         if (rowNumber != null) ApiObjectProperty.rowNumber: rowNumber,
         if (editorColumnName != null) ApiObjectProperty.editorColumnName: editorColumnName,
+        if (save != null) ApiObjectProperty.save: save
       };
 }

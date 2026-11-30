@@ -41,6 +41,7 @@ class SetValuesCommandProcessor extends ICommandProcessor<SetValuesCommand> {
         values: valuesEncrypted ?? command.values,
         filter: command.filter,
         rowNumber: command.rowNumber,
+        save: command.save
       ),
     );
   }

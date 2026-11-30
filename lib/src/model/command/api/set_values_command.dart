@@ -39,6 +39,9 @@ class SetValuesCommand extends DalCommand {
   /// This row index will be checked if the filter applies, otherwise checks every row until the filter applies.
   final int? rowNumber;
 
+  /// Whether to save immediate
+  final bool? save;
+
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // Initialization
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -50,6 +53,7 @@ class SetValuesCommand extends DalCommand {
     this.filter,
     this.rowNumber,
     this.editorColumnName,
+    this.save,
     required super.reason,
     super.showLoading,
   });
@@ -61,7 +65,8 @@ class SetValuesCommand extends DalCommand {
   @override
   String propertiesAsString() {
     return "columnNames: $columnNames, values: $values, filter: $filter, "
-           "editorColumnName: $editorColumnName, rowNumber: $rowNumber, ${super.propertiesAsString()}";
+           "editorColumnName: $editorColumnName, rowNumber: $rowNumber, save: $save, "
+           "${super.propertiesAsString()}";
   }
 
 }

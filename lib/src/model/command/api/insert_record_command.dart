@@ -34,6 +34,9 @@ class InsertRecordCommand extends DalCommand {
   /// Insert before or after selected record
   final bool? before;
 
+  /// Whether to save immediate
+  final bool? save;
+
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // Initialization
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -44,6 +47,7 @@ class InsertRecordCommand extends DalCommand {
     this.before,
     this.columnNames,
     this.values,
+    this.save,
     required super.reason,
     super.showLoading,
   });
@@ -54,7 +58,8 @@ class InsertRecordCommand extends DalCommand {
 
   @override
   String propertiesAsString() {
-    return "rowNumber: $rowNumber, before: $before, columnNames: $columnNames, values: $values, ${super.propertiesAsString()}";
+    return "rowNumber: $rowNumber, before: $before, columnNames: $columnNames, values: $values, "
+        "save: $save, ${super.propertiesAsString()}";
   }
 
 }
