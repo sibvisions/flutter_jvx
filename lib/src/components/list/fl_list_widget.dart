@@ -401,13 +401,14 @@ class _FlListWidgetState extends State<FlListWidget> with TickerProviderStateMix
 
   /// Sort groups
   void _sortGroups() {
-    if (_groups.isEmpty) {
-      return;
-    }
-
+    //clearing is important, e.g. if search doesn't find a record
     _data.clear();
 
     _listIndexByRowIndex.clear();
+
+    if (_groups.isEmpty) {
+      return;
+    }
 
     List<String> sortedGroups;
 
