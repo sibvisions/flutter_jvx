@@ -44,8 +44,7 @@ class SelectRecordCommand extends DalCommand {
     this.selectedColumn,
     required super.reason,
     super.showLoading,
-  }) : assert(filter != null || rowNumber == -1,
-            "A filter must be provided except to deselect. Selected row must be -1 to deselect or use .deselect()");
+  }) : assert(filter != null || rowNumber != null, "A filter or row number must be provided.");
 
   SelectRecordCommand.select({
     required super.dataProvider,

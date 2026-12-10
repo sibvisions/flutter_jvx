@@ -45,8 +45,7 @@ class ApiSelectRecordRequest extends ApplicationRequest {
     this.rowNumber,
     this.filter,
     this.selectedColumn,
-  }) : assert(filter != null || rowNumber == -1,
-            "A filter must be provided except to deselect. Selected row must be -1 to deselect.");
+  }) : assert(filter != null || rowNumber != null, "A filter or row number must be provided.");
 
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // Interface implementation
