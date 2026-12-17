@@ -37,7 +37,7 @@ class MultiValueListenableBuilder extends StatelessWidget {
   ValueListenableBuilder _getBuilder(int count) {
     return ValueListenableBuilder(
       valueListenable: valueListenables[count],
-      builder: (context, value, __) {
+      builder: (context, value, _) {
         // If there is at least one more in the list, go another round, else return with builder function
         return count + 1 < valueListenables.length
             ? _getBuilder(count + 1)

@@ -1277,7 +1277,7 @@ class FlutterUIState extends State<FlutterUI> with WidgetsBindingObserver {
       }
 
       IUiService().updateProtection([
-        if (cfgMenu != null) cfgMenu,
+        ?cfgMenu,
         cfg
       ]);
     }

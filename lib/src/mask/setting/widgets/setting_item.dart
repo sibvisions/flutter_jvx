@@ -83,8 +83,8 @@ class SettingItem<T> extends StatelessWidget {
           ? Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                if (frontIcon != null) frontIcon!,
-                if (frontFaIcon != null) frontFaIcon!
+                ?frontIcon,
+                ?frontFaIcon
               ],
             )
           : null,

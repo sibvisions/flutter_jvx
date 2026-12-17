@@ -384,12 +384,12 @@ class _SettingsPageState extends State<SettingsPage> {
     }
 
     var items = [
-      if (appNameSetting != null) appNameSetting,
+      ?appNameSetting,
       appVersionSetting,
-      if (baseUrlSetting != null) baseUrlSetting,
-      if (languageSetting != null) languageSetting,
-      if (pictureSizeSetting != null) pictureSizeSetting,
-      if (pictureQualitySetting != null) pictureQualitySetting,
+      ?baseUrlSetting,
+      ?languageSetting,
+      ?pictureSizeSetting,
+      ?pictureQualitySetting,
     ];
 
     if (items.isEmpty) {
@@ -502,10 +502,10 @@ class _SettingsPageState extends State<SettingsPage> {
     }
 
     var items = [
-      if (singleAppSetting != null) singleAppSetting,
-      if (themeSetting != null) themeSetting,
-      if (encryptionSetting != null) encryptionSetting,
-      if (backupSetting != null) backupSetting,
+      ?singleAppSetting,
+      ?themeSetting,
+      ?encryptionSetting,
+      ?backupSetting,
     ];
 
     if (items.isEmpty) {

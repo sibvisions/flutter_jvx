@@ -216,7 +216,7 @@ class _JVxSplashState extends State<JVxSplash> {
     return widgets;
   }
 
-  double _round(final double value, {final int decimals = 6}) =>
+  double _round(double value, {int decimals = 6}) =>
     (value * pow(10, decimals)).round() / pow(10, decimals);
 
 }

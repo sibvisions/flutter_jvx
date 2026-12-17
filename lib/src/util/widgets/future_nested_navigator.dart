@@ -48,7 +48,7 @@ class FutureNestedNavigator extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        if (child != null) child!,
+        ?child,
         Theme(
           data: theme,
           child: HeroControllerScope.none(
@@ -57,7 +57,7 @@ class FutureNestedNavigator extends StatelessWidget {
               transitionDelegate: transitionDelegate,
               onGenerateRoute: (settings) => PageRouteBuilder(
                 settings: settings,
-                pageBuilder: (context, _, __) => FutureBuilder(
+                pageBuilder: (context, _, _) => FutureBuilder(
                   future: future,
                   builder: builder,
                 ),

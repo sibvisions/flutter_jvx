@@ -38,8 +38,12 @@ class MenuModel {
     required Map<String, MenuItemModel> navigationMap,
     required Map<String, MenuItemModel> screenMap,
     required Map<String, MenuGroupModel> menuMap,
-  })  : _navigationMap = navigationMap,
+  })  :
+        // ignore: prefer_initializing_formals
+        _navigationMap = navigationMap,
+        // ignore: prefer_initializing_formals
         _screenMap = screenMap,
+        // ignore: prefer_initializing_formals
         _menuMap = menuMap;
 
   factory MenuModel({List<MenuGroupModel> menuGroups = const []}) {

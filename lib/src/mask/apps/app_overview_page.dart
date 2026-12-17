@@ -239,8 +239,7 @@ class _AppOverviewPageState extends State<AppOverviewPage> {
             body: Stack(
               fit: StackFit.expand,
               children: [
-                if (background != null)
-                  background,
+                ?background,
                 if (backgroundBuilder == null)
                   SvgPicture.asset(
                     ImageLoader.getAssetPath(

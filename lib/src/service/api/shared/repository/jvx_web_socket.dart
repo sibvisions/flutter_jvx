@@ -53,7 +53,9 @@ class JVxWebSocket {
     this.onConnectedChange,
     Duration? pingInterval,
     this.connectTimeout
-  }) : _pingInterval = pingInterval;
+  }) :
+        // ignore: prefer_initializing_formals
+        _pingInterval = pingInterval;
 
   /// Name of this WebSocket handler instance (used for logging).
   final String? title;

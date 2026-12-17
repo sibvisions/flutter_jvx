@@ -708,7 +708,7 @@ class _FlTabPanelWrapperState extends BaseContWrapperState<FlTabPanelModel> with
       imageText.add(Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          if (image != null) image,
+          ?image,
           if (image != null && textChild != null) const SizedBox(height: 5),
           if (textChild != null && !scrollable) Flexible(child: textChild),
           if (textChild != null && scrollable) textChild

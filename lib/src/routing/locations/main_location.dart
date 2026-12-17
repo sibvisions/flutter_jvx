@@ -121,7 +121,7 @@ class MainLocation extends BeamLocation<BeamState> {
     // Global page.
     if (state.pathPatternSegments.contains("settings")) {
       return [
-        if (lastPage != null) lastPage!,
+        ?lastPage,
         BeamPage(
           title: FlutterUI.translate("Settings"),
           key: const ValueKey("Settings"),

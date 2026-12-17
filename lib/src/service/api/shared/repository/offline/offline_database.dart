@@ -589,7 +589,7 @@ CREATE TABLE IF NOT EXISTS $OFFLINE_METADATA_TABLE (
 
     if (superWhere != null || filter.conditions.isNotEmpty) {
       where = [
-        if (superWhere != null) superWhere,
+        ?superWhere,
         ...filter.conditions.map((e) => _buildWhereClause(e)).nonNulls,
       ].join(" ${filter.operatorType.name} ");
       where = "($where)";

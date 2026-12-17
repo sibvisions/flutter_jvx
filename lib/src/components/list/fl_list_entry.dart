@@ -113,6 +113,7 @@ class FlListEntry extends FlStatelessWidget<FlTableModel> {
     ListEntryBuilder? entryBuilder
   })
     : mainAxisAlignment = mainAxisAlignment ?? MainAxisAlignment.center,
+      // ignore: prefer_initializing_formals
       _entryBuilder = entryBuilder;
 
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -122,7 +123,7 @@ class FlListEntry extends FlStatelessWidget<FlTableModel> {
   @override
   Widget build(BuildContext context) {
     if (_entryBuilder != null) {
-      Widget? w = _entryBuilder!(context, this);
+      Widget? w = _entryBuilder(context, this);
 
       if (w != null) {
         return w;

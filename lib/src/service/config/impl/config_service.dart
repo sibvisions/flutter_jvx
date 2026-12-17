@@ -127,7 +127,10 @@ class ConfigService implements IConfigService {
   ConfigService.create({
     required IFileManager fileManager,
     required ConfigHandler configHandler,
-  })  : _configHandler = configHandler,
+  })  :
+        // ignore: prefer_initializing_formals
+        _configHandler = configHandler,
+        // ignore: prefer_initializing_formals
         _fileManager = fileManager;
 
   @override

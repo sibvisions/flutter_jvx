@@ -49,7 +49,7 @@ class ApplicationParameters {
       designModeAllowed: designModeAllowed ?? this.designModeAllowed,
       parameters: {
         ...this.parameters,
-        if (parameters != null) ...parameters,
+        ...?parameters,
       },
     );
   }
