@@ -30,7 +30,7 @@ rm -r $pubCache/hosted/pub.dev/flutter_tts*
 rm -r $pubCache/hosted/pub.dev/speech_to_text*
 rm -r $pubCache/hosted/pub.dev/file_saver*
 #rm -r $pubCache/hosted/pub.dev/html_editor_enhanced*
-rm -r $pubCache/hosted/pub.dev/push-*
+#rm -r $pubCache/hosted/pub.dev/push-*
 rm -r $pubCache/hosted/pub.dev/flutter_local_notifications*
 rm -r $pubCache/hosted/pub.dev/screen_brightness*
 rm -r $pubCache/hosted/pub.dev/open_filex*
@@ -45,6 +45,7 @@ rm -r $pubCache/hosted/pub.dev/local_auth*
 rm -r $pubCache/hosted/pub.dev/haptic_feedback*
 rm -r $pubCache/hosted/pub.dev/pro_image_editor*
 rm -r $pubCache/git/fix_html-editor-enhanced*
+rm -r $pubCache/git/push-*
 #rm -r $pubCache/git/flutter_keyboard_visibility*
 
 echo $pubCache
