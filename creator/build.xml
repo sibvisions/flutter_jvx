@@ -301,6 +301,16 @@ the License.
       </fileset>
     </replaceregexp>
 
+    <!-- enable compression -->
+
+    <replaceregexp byline="true">
+      <regexp pattern="&quot;payloadCompress&quot;\s*:\s*(false)"/>
+      <substitution expression="&quot;payloadCompress&quot;: true"/>
+      <fileset dir="${project.temp}">
+        <include name="assets/config/*.json"/>
+      </fileset>
+    </replaceregexp>
+
     <!-- replace base in html page -->
 
     <replaceregexp byline="true">
