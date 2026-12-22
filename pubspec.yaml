@@ -139,7 +139,7 @@ dependencies:
   #flutter_tts: ^4.0.0
   flutter_tts:
     git:
-      url: https://github.com/Telosnex/flutter_tts
+      url: https://github.com/rjahn/flutter_tts
 
   speech_to_text: ^7.0.0
 #  speech_to_text:
