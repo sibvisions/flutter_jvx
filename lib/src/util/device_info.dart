@@ -16,29 +16,43 @@
 
 import 'dart:io';
 
-import 'package:flutter_device_platform_id/flutter_device_platform_id.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'extensions/string_extensions.dart';
 
 class DeviceInfo {
-  //cached info
   static DeviceInfo? _instance;
 
-  String? appVersion;
-  String? technology;
-  String? osName;
-  String? osVersion;
-  String? deviceType;
-  String? deviceTypeModel;
-  String? deviceId;
-  bool isTablet;
-  bool isPhone;
-  bool isTV;
+  static const _storageKey = 'device_info_id_v1';
 
-  DeviceInfo({
+  static const _secureStorage = FlutterSecureStorage(
+    aOptions: AndroidOptions(
+      migrateOnAlgorithmChange: true,
+      migrateWithBackup: true,
+    ),
+    iOptions: IOSOptions(
+      accessibility: KeychainAccessibility.first_unlock_this_device,
+    ),
+  );
+
+  final String? appVersion;
+  final String technology;
+  final String? osName;
+  final String? osVersion;
+  final String? deviceType;
+  final String? deviceTypeModel;
+  final String? deviceId;
+  final bool isTablet;
+  final bool isPhone;
+  final bool isTV;
+
+  const DeviceInfo({
     this.appVersion,
-    this.technology,
+    this.technology = 'FlutterMobile',
     this.osName,
     this.osVersion,
     this.deviceType,
@@ -46,65 +60,119 @@ class DeviceInfo {
     this.deviceId,
     this.isTablet = false,
     this.isPhone = false,
-    this.isTV = false
+    this.isTV = false,
   });
 
-  static Future<DeviceInfo> fromPlatform() async {
-    if (_instance == null) {
-      PackageInfo packageInfo = await PackageInfo.fromPlatform();
-      DeviceInfo deviceInfo;
-
-      if (kIsWeb) {
-        var webBrowserInfo = await DeviceInfoPlugin().webBrowserInfo;
-
-        deviceInfo = DeviceInfo(
-          osName: webBrowserInfo.platform,
-          deviceType: webBrowserInfo.browserName.name,
-          deviceTypeModel: webBrowserInfo.userAgent,
-          technology: "FlutterWeb",
-          deviceId: await FlutterDevicePlatformId().getUniqueId()
-        );
-      }
-      else {
-        if (Platform.isAndroid) {
-          var androidInfo = await DeviceInfoPlugin().androidInfo;
-
-          deviceInfo = DeviceInfo(
-            osName: "Android ${androidInfo.version.release}",
-            osVersion: androidInfo.version.sdkInt.toString(),
-            deviceType: androidInfo.manufacturer,
-            deviceTypeModel: androidInfo.model,
-            deviceId: await FlutterDevicePlatformId().getUniqueId(),
-            isTablet: !androidInfo.systemFeatures.contains('android.hardware.telephony'),
-            isPhone: androidInfo.systemFeatures.contains('android.hardware.telephony'),
-            isTV: androidInfo.systemFeatures.contains('android.software.leanback')
-              || androidInfo.systemFeatures.contains('android.hardware.type.television')
-          );
-        } else if (Platform.isIOS) {
-          var iosInfo = await DeviceInfoPlugin().iosInfo;
-
-          String lowerModel = iosInfo.model.toLowerCase();
-
-          deviceInfo = DeviceInfo(
-            osName: iosInfo.systemName,
-            osVersion: iosInfo.systemVersion,
-            deviceTypeModel: iosInfo.name,
-            deviceType: iosInfo.model,
-            deviceId: iosInfo.identifierForVendor,
-            isTablet: lowerModel.contains('ipad'),
-            isPhone: lowerModel.contains("iphone"),
-            isTV: lowerModel.contains('apple tv') || lowerModel.contains("tv")
-          );
-        } else {
-          deviceInfo = DeviceInfo();
-        }
+  static Future<String> _getOrCreateId({
+    required bool useSecureStorage,
+  }) async {
+    if (useSecureStorage) {
+      final existing = await _secureStorage.read(key: _storageKey);
+      if (existing != null && existing.isNotEmpty) {
+        return existing;
       }
 
-      _instance = deviceInfo
-        ..technology ??= "FlutterMobile"
-        ..appVersion = "${packageInfo.version}+${packageInfo.buildNumber}";
+      final created = StringExtension.uuid();
+
+      await _secureStorage.write(key: _storageKey, value: created);
+
+      return created;
     }
 
+    final prefs = await SharedPreferences.getInstance();
+    final existing = prefs.getString(_storageKey);
+    if (existing != null && existing.isNotEmpty) return existing;
+
+    final created = StringExtension.uuid();
+
+    await prefs.setString(_storageKey, created);
+
+    return created;
+  }
+
+  static Future<DeviceInfo> fromPlatform({bool forceRefresh = false}) async {
+    if (!forceRefresh && _instance != null) {
+      return _instance!;
+    }
+
+    final results = await Future.wait([
+      PackageInfo.fromPlatform(),
+      _buildPlatformInfo(),
+    ]);
+
+    final packageInfo = results[0] as PackageInfo;
+    final partial = results[1] as DeviceInfo;
+
+    _instance = DeviceInfo(
+      appVersion: '${packageInfo.version}+${packageInfo.buildNumber}',
+      technology: partial.technology,
+      osName: partial.osName,
+      osVersion: partial.osVersion,
+      deviceType: partial.deviceType,
+      deviceTypeModel: partial.deviceTypeModel,
+      deviceId: partial.deviceId,
+      isTablet: partial.isTablet,
+      isPhone: partial.isPhone,
+      isTV: partial.isTV,
+    );
+
     return _instance!;
+  }
+
+  static Future<DeviceInfo> _buildPlatformInfo() async {
+    final plugin = DeviceInfoPlugin();
+
+    if (kIsWeb) {
+      final web = await plugin.webBrowserInfo;
+      return DeviceInfo(
+        technology: 'FlutterWeb',
+        osName: web.platform,
+        deviceType: web.browserName.name,
+        deviceTypeModel: web.userAgent,
+        deviceId: await _getOrCreateId(useSecureStorage: false),
+      );
+    }
+
+    if (Platform.isAndroid) {
+      final android = await plugin.androidInfo;
+      final features = android.systemFeatures;
+      final hasTelephony = features.contains('android.hardware.telephony');
+      final isTV = features.contains('android.software.leanback') ||
+          features.contains('android.hardware.type.television');
+
+      return DeviceInfo(
+        technology: 'FlutterMobile',
+        osName: 'Android ${android.version.release}',
+        osVersion: android.version.sdkInt.toString(),
+        deviceType: android.manufacturer,
+        deviceTypeModel: android.model,
+        deviceId: await _getOrCreateId(useSecureStorage: true),
+        isTablet: !hasTelephony && !isTV,
+        isPhone: hasTelephony,
+        isTV: isTV,
+      );
+    }
+
+    if (Platform.isIOS) {
+      final ios = await plugin.iosInfo;
+      final modelLower = ios.model.toLowerCase();
+      final isTV = modelLower.contains('apple tv') || modelLower.contains('tv');
+      final isTablet = modelLower.contains('ipad');
+      final isPhone = modelLower.contains('iphone');
+
+      return DeviceInfo(
+        technology: 'FlutterMobile',
+        osName: ios.systemName,
+        osVersion: ios.systemVersion,
+        deviceType: ios.model,
+        deviceTypeModel: ios.name,
+        deviceId: await _getOrCreateId(useSecureStorage: true),
+        isTablet: isTablet,
+        isPhone: isPhone,
+        isTV: isTV,
+      );
+    }
+
+    return const DeviceInfo();
   }
 }

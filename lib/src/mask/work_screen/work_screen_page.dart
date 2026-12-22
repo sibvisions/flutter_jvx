@@ -149,6 +149,8 @@ class WorkScreenPageState extends State<WorkScreenPage> {
 
     _useOwnNavigation = !IConfigService().offline.value || (customScreen != null && customScreen!.sendOpenScreenRequests);
 
+print(_useOwnNavigation);
+
     servUi.getAppManager()?.onScreenPage(widget.screenName);
     subscription =
         subject.throttleTime(const Duration(milliseconds: 16), leading: false, trailing: true).listen(_setScreenSize);
@@ -615,6 +617,8 @@ class WorkScreenPageState extends State<WorkScreenPage> {
     if (isNavigating || (LoadingBar.maybeOf(context)?.show ?? false)) {
       return false;
     }
+
+print("_canPop ");
 
     ScaffoldState? scaffoldState = Scaffold.maybeOf(context);
 
