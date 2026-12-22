@@ -137,7 +137,10 @@ dependencies:
   html_editor_enhanced:
     git: https://github.com/sibvisions/fix_html-editor-enhanced
 
-  flutter_tts: ^4.0.0
+  #flutter_tts: ^4.0.0
+  flutter_tts:
+    git:
+      url: https://github.com/Telosnex/flutter_tts
 
   speech_to_text: ^7.0.0
 #  speech_to_text:
