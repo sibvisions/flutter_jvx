@@ -36,7 +36,6 @@ rm -r $pubCache/hosted/pub.dev/screen_brightness*
 rm -r $pubCache/hosted/pub.dev/open_filex*
 rm -r $pubCache/hosted/pub.dev/pointer_interceptor*
 rm -r $pubCache/hosted/pub.dev/webview_flutter*
-rm -r $pubCache/hosted/pub.dev/flutter_device_platform_id*
 rm -r $pubCache/hosted/pub.dev/app_links*
 rm -r $pubCache/hosted/pub.dev/screenshot*
 rm -r $pubCache/hosted/pub.dev/web-*
@@ -46,6 +45,7 @@ rm -r $pubCache/hosted/pub.dev/haptic_feedback*
 rm -r $pubCache/hosted/pub.dev/pro_image_editor*
 rm -r $pubCache/git/fix_html-editor-enhanced*
 rm -r $pubCache/git/push-*
+rm -r $pubCache/git/flutter_tts-*
 #rm -r $pubCache/git/flutter_keyboard_visibility*
 
 echo $pubCache
