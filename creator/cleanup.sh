@@ -45,7 +45,7 @@ rm -r $pubCache/hosted/pub.dev/haptic_feedback*
 rm -r $pubCache/hosted/pub.dev/pro_image_editor*
 rm -r $pubCache/git/fix_html-editor-enhanced*
 rm -r $pubCache/git/push-*
-rm -r $pubCache/git/flutter_tts-*
+rm -r $pubCache/git/flutter_tts*
 #rm -r $pubCache/git/flutter_keyboard_visibility*
 
 echo $pubCache
