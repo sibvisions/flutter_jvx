@@ -317,13 +317,21 @@ class OnlineApiRepository extends IRepository {
 
   Dio _createClient({Uri? baseUrl}) {
     Duration? connectTimeout = ParseUtil.validateDuration(IConfigService().getAppConfig()?.connectTimeout);
-    Duration? requestTimeout = ParseUtil.validateDuration(
-        IConfigService().getAppConfig()?.requestTimeout ?? IConfigService().getAppConfig()?.connectTimeout);
+    Duration? requestTimeout = ParseUtil.validateDuration(IConfigService().getAppConfig()?.requestTimeout);
+
+    Duration? sendTimeout = requestTimeout;
+    Duration? receiveTimeout = requestTimeout;
+
+    if (connectTimeout != null) {
+      sendTimeout ??= Duration(milliseconds: 6 * connectTimeout.inMilliseconds);
+      receiveTimeout ??= sendTimeout;
+    }
+
     BaseOptions options = BaseOptions(
       baseUrl: baseUrl?.toString() ?? '',
       connectTimeout: connectTimeout,
-      receiveTimeout: requestTimeout,
-      sendTimeout: requestTimeout,
+      sendTimeout: sendTimeout,
+      receiveTimeout: receiveTimeout,
       validateStatus: (status) => true,
       extra: {
         "withCredentials": true,
