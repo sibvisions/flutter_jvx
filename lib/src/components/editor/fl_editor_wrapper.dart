@@ -71,11 +71,14 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
   /// The currently used cell editor.
   ICellEditor cellEditor = FlDummyCellEditor();
 
-  /// Last value
-  dynamic _currentValue;
-
   /// The value before clear
   dynamic _valueBeforeClear;
+
+  /// Last value (not saved)
+  dynamic _currentValueNotSaved;
+
+  /// Last value
+  dynamic _currentValue;
 
   /// Last values
   List<dynamic>? _currentValues;
@@ -227,6 +230,21 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
   // Method definitions
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+  /// Updates value before clear field before CLEAR operation
+  void _updateValueBeforeClear() {
+    if (isLinkedEditor()) {
+      _valueBeforeClear = _currentValues;
+    }
+    else {
+      if (_currentValue == null || _currentValue == "") {
+        _valueBeforeClear = _currentValueNotSaved;
+      }
+      else {
+        _valueBeforeClear = _currentValueNotSaved ?? _currentValue;
+      }
+    }
+  }
+
   ///Replaces the cell editor with another instance but keep the value(s)
   Future<void> _replaceCellEditor([bool reSubscribe = true]) async {
     bool oldFocus = false;
@@ -298,7 +316,10 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
     _onChangeTimer?.cancel();
 
     if (changeType == ValueChangeType.ClearButton) {
-      _valueBeforeClear = _currentValue != null && _currentValue != "" ? _currentValue : _currentValues;
+      _updateValueBeforeClear();
+    }
+    else if (changeType == ValueChangeType.UserInput) {
+      _currentValueNotSaved = value;
     }
 
     if (model.savingImmediate) {
@@ -320,7 +341,11 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
         return result;
       }
 
-      ICommandService().sendCommand(_createSetValuesCommand(value));
+      ICommandService().sendCommand(_createSetValuesCommand(value)).then((result) {
+        _currentValueNotSaved = null;
+
+        return result;
+      });
     });
 
     setState(() {});
@@ -337,6 +362,7 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
       _currentValue = null;
     }
 
+    _currentValueNotSaved = null;
     _currentValues = dataRecord?.values;
 
     Future<void> funcSetValue() async {
@@ -408,7 +434,7 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
     _onChangeTimer?.cancel();
 
     if (action == FlTextFieldModel.CLEAR_KEY) {
-      _valueBeforeClear = _currentValue != null && _currentValue != "" ? _currentValue : _currentValues;
+      _updateValueBeforeClear();
     }
 
     if (_isSameValue(value) || !model.isEnabled) {
@@ -437,6 +463,8 @@ class FlEditorWrapperState<T extends FlEditorModel> extends BaseCompWrapperState
       }
 
       return ICommandService().sendCommands(commands).then((result) {
+        _currentValueNotSaved = null;
+
         if (action != FlTextFieldModel.CLEAR_KEY) {
           if (cellEditor is IFocusableCellEditor) {
             //will hide keyboard
